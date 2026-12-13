@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Positive;
 
 public record CreateProductRequest(
     
-    @NotBlank
+    @NotBlank(message = "name must not be blank")
     String name,
 
-    @Positive
+    @Positive(message = "price must be")
     BigDecimal price
 ) { 
 }
