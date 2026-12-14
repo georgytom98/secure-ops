@@ -10,7 +10,7 @@ public record CreateProductRequest(
     @NotBlank(message = "name must not be blank")
     String name,
 
-    @Positive(message = "price must be")
+    @Positive(message = "price must be positive")
     BigDecimal price
 ) { 
 }
