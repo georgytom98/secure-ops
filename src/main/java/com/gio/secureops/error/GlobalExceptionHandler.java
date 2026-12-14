@@ -1,5 +1,6 @@
 package com.gio.secureops.error;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -8,12 +9,15 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationException(
-        MethodArgumentNotValidException ex
+        MethodArgumentNotValidException ex,
+        HttpServletRequest request
     ) {
         List<FieldValidationError> fieldErrors = ex.getBindingResult()
             .getFieldErrors()
@@ -23,14 +27,19 @@ public class GlobalExceptionHandler {
                 fieldError.getDefaultMessage()
             ))
             .toList();
-        
+
+        HttpStatus status = HttpStatus.BAD_REQUEST;
+
         ApiErrorResponse response = new ApiErrorResponse(
-            HttpStatus.BAD_REQUEST.value(),
+            Instant.now(),
+            status.value(),
+            status.getReasonPhrase(),
             "Validation failed",
+            request.getRequestURI(),
             fieldErrors
         );
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        return ResponseEntity.status(status).body(response);
     }
     
 }
