@@ -9,10 +9,30 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.gio.secureops.product.ProductNotFoundException;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private ResponseEntity<ApiErrorResponse> buildErrorResponse(
+        HttpStatus status,
+        String message,
+        HttpServletRequest request,
+        List<FieldValidationError> fieldErrors
+    ) {
+        ApiErrorResponse response = new ApiErrorResponse(
+            Instant.now(),
+            status.value(),
+            status.getReasonPhrase(),
+            message,
+            request.getRequestURI(),
+            fieldErrors
+        );
+
+        return ResponseEntity.status(status).body(response);
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationException(
@@ -30,16 +50,21 @@ public class GlobalExceptionHandler {
 
         HttpStatus status = HttpStatus.BAD_REQUEST;
 
-        ApiErrorResponse response = new ApiErrorResponse(
-            Instant.now(),
-            status.value(),
-            status.getReasonPhrase(),
+        return buildErrorResponse(
+            status,
             "Validation failed",
-            request.getRequestURI(),
+            request,
             fieldErrors
         );
-
-        return ResponseEntity.status(status).body(response);
     }
     
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleProductNotFoundException(
+        ProductNotFoundException ex,
+        HttpServletRequest request
+    ) {
+
+        return buildErrorResponse(
+            HttpStatus.NOT_FOUND, ex.getMessage(), request, List.of());
+    }
 }

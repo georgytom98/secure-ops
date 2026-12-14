@@ -1,7 +1,8 @@
 package com.gio.secureops.product;
 
-import org.apache.catalina.connector.Response;
+
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,6 +30,15 @@ public class ProductController {
         @Valid @RequestBody CreateProductRequest request
     ) {
         return ResponseEntity.ok(null);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductResponse> findProduct(
+        @PathVariable Long id
+    ) {
+        ProductResponse product = productService.getByIdOrThrow(id);
+            
+        return ResponseEntity.ok().body(product);
     }
 
     @PutMapping("/{id}")
