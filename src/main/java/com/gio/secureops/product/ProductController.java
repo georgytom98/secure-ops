@@ -42,16 +42,7 @@ public class ProductController {
         @RequestParam(name = "size", defaultValue = "10") int size,
         @RequestParam(name = "sort", required = false) String sort
     ) {
-        List<Product> products = productService.findPageResponse(criteria, page, size, sort);
-
-        List<ProductResponse> responseItems = products
-            .stream()
-            .map(product -> new ProductResponse(
-                product.getId(),
-                product.getName(),
-                product.getPrice()
-            ))
-            .toList();
+        ProductPageResponse products = productService.findPageResponse(criteria, page, size, sort);
 
         return new ProductPageResponse();
     }
