@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.hibernate.query.SortDirection;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -18,10 +19,18 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ProductService {
 
-    private ProductRepository productRepository;
+    private final ProductRepository productRepository;
+    private final ProductMapper productMapper;
+    private final CategoryMapper categoryMapper;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(
+        ProductRepository productRepository,
+        ProductMapper productMapper,
+        CategoryMapper categoryMapper
+    ) {
         this.productRepository = productRepository;
+        this.productMapper = productMapper;
+        this.categoryMapper = categoryMapper;
     }
     
     public ProductResponse getByIdOrThrow(Long id) {
@@ -30,13 +39,45 @@ public class ProductService {
     }
     
     @Transactional(readOnly = true)
-    public ProductPageResponse findPageResponse(ProductSearchCriteria criteria, int page, int size, String sort) {
+    public ProductPage findPage(ProductSearchCriteria criteria, int page, int size, String sort) {
         size = normalizeSize(size);
 
-        Sort sorted = buildSort(sort);
-        Pageable pageable = PageRequest.of(page, size, sorted);
+        Sort sortObject = buildSort(sort);
+        Pageable pageable = PageRequest.of(page, size, sortObject);
 
-        return new ProductPageResponse();
+        Specification<Product> spec = buildSpecification(criteria);
+        Page<Product> resultPage = productRepository.findAll(spec, pageable);
+
+        return new ProductPage(
+            resultPage.getContent(),
+            resultPage.getNumber(),
+            resultPage.getSize(),
+            (int) resultPage.getTotalElements(),
+            resultPage.getTotalPages(),
+            resultPage.hasNext(),
+            resultPage.hasPrevious()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public ProductPageResponse findPageResponse(ProductSearchCriteria criteria, int page, int size, String sort) {
+        
+        ProductPage resultPage = findPage(criteria, page, size, sort);
+
+        List<ProductResponse> responseItems = resultPage.items()
+            .stream()
+            .map(productMapper::toResponse)
+            .toList();
+        
+        return new ProductPageResponse(
+            responseItems,
+            resultPage.page(),
+            resultPage.size(),
+            resultPage.totalItems(),
+            resultPage.totalPages(),
+            resultPage.hasNext(),
+            resultPage.hasPrevious()
+        );
     }
 
     private Optional<ProductResponse> findById(Long id) {
@@ -93,8 +134,8 @@ public class ProductService {
     }
 
     private int normalizeSize(int size) {
-        if (size < 0)
-            return 0;
+        if (size <= 0)
+            return 10;
         return Math.min(size, 25);
     }
 }
