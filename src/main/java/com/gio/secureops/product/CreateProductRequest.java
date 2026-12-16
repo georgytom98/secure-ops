@@ -3,8 +3,10 @@ package com.gio.secureops.product;
 import java.math.BigDecimal;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.PositiveOrZero;
 
 public record CreateProductRequest(
     
@@ -13,6 +15,14 @@ public record CreateProductRequest(
     String name,
 
     @Positive(message = "price must be positive")
-    BigDecimal price
+    BigDecimal price,
+
+    @NotNull
+    @PositiveOrZero(message = "stock quantity is required")
+    Integer stockQuantity,
+
+    @NotNull(message = "category id is required")
+    @Positive(message = "category id must be postitive")
+    Long categoryId
 ) { 
 }
