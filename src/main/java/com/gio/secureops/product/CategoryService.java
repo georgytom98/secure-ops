@@ -57,7 +57,7 @@ public class CategoryService {
         Category category = categoryRepository.findById(id)
             .orElseThrow(() -> new CategoryNotFoundException(id));
         
-        if (productRepository.existsById(id)) {
+        if (productRepository.existsByCategoryId(id)) {
             throw new CategoryInUseException(id);
         }
 
