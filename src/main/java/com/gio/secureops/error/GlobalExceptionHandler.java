@@ -9,6 +9,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.gio.secureops.product.CategoryNotFoundException;
 import com.gio.secureops.product.ProductNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -64,6 +65,15 @@ public class GlobalExceptionHandler {
         HttpServletRequest request
     ) {
 
+        return buildErrorResponse(
+            HttpStatus.NOT_FOUND, ex.getMessage(), request, List.of());
+    }
+
+    @ExceptionHandler(CategoryNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleCategoryNotFoundException(
+        CategoryNotFoundException ex,
+        HttpServletRequest request
+    ) {
         return buildErrorResponse(
             HttpStatus.NOT_FOUND, ex.getMessage(), request, List.of());
     }

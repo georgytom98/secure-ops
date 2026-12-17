@@ -1,10 +1,9 @@
 package com.gio.secureops.product;
 
 
-import java.math.BigDecimal;
-import java.util.List;
-
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -42,40 +41,42 @@ public class ProductController {
         @RequestParam(name = "size", defaultValue = "10") int size,
         @RequestParam(name = "sort", required = false) String sort
     ) {
-        ProductPageResponse products = productService.findPageResponse(criteria, page, size, sort);
-
-        return new ProductPageResponse();
+        return productService.findPageResponse(criteria, page, size, sort); 
     }
     
     @GetMapping("/{id}")
-    public ResponseEntity<ProductResponse> findProduct(
-        @PathVariable Long id
-    ) {
-        ProductResponse product = productService.getByIdOrThrow(id);
-        
-        return ResponseEntity.ok().body(product);
+    public ProductResponse findProduct(@PathVariable Long id) {
+        return productService.getResponseById(id);
     }
     
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(
         @Valid @RequestBody CreateProductRequest request
     ) {
-        return ResponseEntity.ok(null);
+        return ResponseEntity
+            .status(HttpStatus.CREATED)
+            .body(productService.create(request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductResponse> updateProduct(
+    public ProductResponse updateProduct(
         @PathVariable Long id,
         @Valid @RequestBody UpdateProductRequest request
     ) {
-        return ResponseEntity.ok(null);
+        return productService.update(id, request);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ProductResponse> patchProduct(
+    public ProductResponse patchProduct(
         @PathVariable Long id,
         @Valid @RequestBody PatchProductRequest request
     ) {
-        return ResponseEntity.ok(null);
+        return productService.patch(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        productService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 }

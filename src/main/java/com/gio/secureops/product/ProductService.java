@@ -1,12 +1,8 @@
 package com.gio.secureops.product;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
-import org.hibernate.query.SortDirection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -20,23 +16,19 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
-    private final CategoryMapper categoryMapper;
 
     public ProductService(
         ProductRepository productRepository,
-        ProductMapper productMapper,
-        CategoryMapper categoryMapper
+        CategoryRepository categoryRepository,
+        ProductMapper productMapper
     ) {
         this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
         this.productMapper = productMapper;
-        this.categoryMapper = categoryMapper;
     }
     
-    public ProductResponse getByIdOrThrow(Long id) {
-        return findById(id)
-            .orElseThrow(() -> new ProductNotFoundException(id));
-    }
     
     @Transactional(readOnly = true)
     public ProductPage findPage(ProductSearchCriteria criteria, int page, int size, String sort) {
@@ -80,9 +72,14 @@ public class ProductService {
         );
     }
 
-    private Optional<ProductResponse> findById(Long id) {
-        return Optional.empty();
+    @Transactional(readOnly = true)
+    public ProductResponse getResponseById(Long id) {
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new ProductNotFoundException(id));
+        
+        return productMapper.toResponse(product);
     }
+
 
     private Specification<Product> buildSpecification(ProductSearchCriteria criteria) {
         return Specification
@@ -93,9 +90,75 @@ public class ProductService {
             .and(ProductSpecifications.stockGreaterThanOrEqual(criteria.minStock()));
     }
 
-    private List<Product> findAll(ProductSearchCriteria criteria) {
+    @Transactional(readOnly = true)
+    public List<Product> findAll(ProductSearchCriteria criteria) {
         Specification<Product> spec = buildSpecification(criteria);
         return productRepository.findAll(spec);
+    }
+
+    @Transactional
+    public ProductResponse create(CreateProductRequest request) {
+        Category category = categoryRepository.findById(request.categoryId())
+            .orElseThrow(() -> new CategoryNotFoundException(request.categoryId()));
+
+        Product product = new Product(
+            request.name(),
+            request.price(),
+            request.stockQuantity()
+        );
+        product.changeCategory(category);
+
+        Product savedProduct = productRepository.save(product);
+
+        return productMapper.toResponse(savedProduct);
+    }
+    
+    @Transactional
+    public ProductResponse update(Long id, UpdateProductRequest request) {
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new ProductNotFoundException(id));
+        
+        Category category = categoryRepository.findById(request.categoryId())
+            .orElseThrow(() -> new CategoryNotFoundException(request.categoryId()));
+        
+        product.update(request.name(), request.price(), request.stockQuantity());
+        product.changeCategory(category);
+
+        return productMapper.toResponse(product);
+    }
+
+    @Transactional
+    public ProductResponse patch(Long id, PatchProductRequest request) {
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new ProductNotFoundException(id));
+        
+        if (request.categoryId() != null) {
+            Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new CategoryNotFoundException(request.categoryId()));
+            product.changeCategory(category);
+        }
+
+        if (request.name() != null) {
+            product.changeName(request.name());
+        }
+
+        if (request.price() != null) {
+            product.changePrice(request.price());
+        }
+
+        if (request.stockQuantity() != null) {
+            product.changeStockQuantity(request.stockQuantity());
+        }
+
+        return productMapper.toResponse(product);
+    }
+    
+    @Transactional
+    public void deleteById(Long id) {
+        Product product = productRepository.findById(id)
+            .orElseThrow(() -> new ProductNotFoundException(id));
+        
+        productRepository.delete(product);
     }
 
     private Sort buildSort(String sort) {
