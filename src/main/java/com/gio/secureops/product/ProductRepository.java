@@ -25,6 +25,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
         BigDecimal maxPrice
     );
 
+    boolean existsByCategoryId(Long categoryId);
+    
     @Query(
         """
         select p from products p
