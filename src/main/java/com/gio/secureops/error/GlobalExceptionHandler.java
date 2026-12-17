@@ -9,7 +9,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.gio.secureops.product.CategoryInUseException;
 import com.gio.secureops.product.CategoryNotFoundException;
+import com.gio.secureops.product.DuplicateCategoryNameException;
 import com.gio.secureops.product.ProductNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -33,6 +35,14 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(status).body(response);
+    }
+
+    private ResponseEntity<ApiErrorResponse> buildErrorResponse(
+        HttpStatus status,
+        String message,
+        HttpServletRequest request
+    ) {
+        return buildErrorResponse(status, message, request, List.of());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -66,7 +76,7 @@ public class GlobalExceptionHandler {
     ) {
 
         return buildErrorResponse(
-            HttpStatus.NOT_FOUND, ex.getMessage(), request, List.of());
+            HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 
     @ExceptionHandler(CategoryNotFoundException.class)
@@ -75,6 +85,24 @@ public class GlobalExceptionHandler {
         HttpServletRequest request
     ) {
         return buildErrorResponse(
-            HttpStatus.NOT_FOUND, ex.getMessage(), request, List.of());
+            HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateCategoryNameException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateCategoryNameException(
+        DuplicateCategoryNameException ex,
+        HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+            HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(CategoryInUseException.class)
+    public ResponseEntity<ApiErrorResponse> handleCategoryInUseException(
+        CategoryInUseException ex,
+        HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+            HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 }
