@@ -53,9 +53,11 @@ public class ProductController {
     public ResponseEntity<ProductResponse> createProduct(
         @Valid @RequestBody CreateProductRequest request
     ) {
+        ProductResponse response = productService.create(request);
+
         return ResponseEntity
             .status(HttpStatus.CREATED)
-            .body(productService.create(request));
+            .body(response);
     }
 
     @PutMapping("/{id}")

@@ -15,7 +15,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
 
     List<Product> findByPriceGreaterThanEqual(BigDecimal price);
 
-    List<Product> findByPriceLessThanEqaul(BigDecimal price);
+    List<Product> findByPriceLessThanEqual(BigDecimal price);
 
     List<Product> findByPriceBetween(BigDecimal minPrice, BigDecimal maxPrice);
 
@@ -29,7 +29,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
     
     @Query(
         """
-        select p from products p
+        select p from Product p
         where lower(p.name) like lower(concat('%', :name, '%'))
         and p.price BETWEEN :minPrice and :maxPrice
         """
@@ -42,7 +42,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
 
     @Query(
        """
-        select p from products p
+        select p from Product p
         where p.price >= :minPrice
         order by p.price desc
        """
@@ -53,7 +53,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
 
     @Query(value =
         """
-        select * from products
+        select * from Product
         where price >= :minPrice
         order by price desc
         """, nativeQuery = true)

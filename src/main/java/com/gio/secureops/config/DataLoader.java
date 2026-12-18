@@ -3,15 +3,15 @@ package com.gio.secureops.config;
 import java.math.BigDecimal;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 
 import com.gio.secureops.product.Product;
 import com.gio.secureops.product.ProductRepository;
 
 @Configuration
-@Profile("dev")
+@ConditionalOnProperty(name = "app.seeding.enable", havingValue = "true")
 public class DataLoader {
    
     @Bean
