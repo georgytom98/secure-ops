@@ -2,7 +2,7 @@ package com.gio.secureops.product;
 
 import java.math.BigDecimal;
 
-import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -15,7 +15,7 @@ public record CreateProductRequest(
     @Size(max = 100, message = "name must be within 100 characters")
     String name,
 
-    @DecimalMax(value = "0.01", message = "price must be positive")
+    @DecimalMin(value = "0.01", message = "price must be positive")
     @NotNull(message = "price is required")
     BigDecimal price,
 
