@@ -23,6 +23,5 @@ public class MembershipMapper {
             membership.getStatus(),
             membership.getJoinedAt()
         );
-
     }
 }

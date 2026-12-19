@@ -11,6 +11,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.gio.secureops.membership.DuplicateOrganizationNameException;
+import com.gio.secureops.membership.DuplicateUserEmailException;
 import com.gio.secureops.order.OrderNotFoundException;
 import com.gio.secureops.product.CategoryInUseException;
 import com.gio.secureops.product.CategoryNotFoundException;
@@ -146,6 +148,24 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return buildErrorResponse(
+            HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateUserEmailException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateUserEmailException(
+        DuplicateUserEmailException ex,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+            HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateOrganizationNameException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateOrganizationNameException(
+        DuplicateOrganizationNameException ex,
+        HttpServletRequest request
+    ) {
+            return buildErrorResponse(
             HttpStatus.CONFLICT, ex.getMessage(), request);
     }
 }
