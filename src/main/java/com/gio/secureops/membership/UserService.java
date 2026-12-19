@@ -19,12 +19,14 @@ public class UserService {
 
     @Transactional
     public UserResponse create(CreateUserRequest request) {
-        if (userRepository.existsByEmailIgnoreCase(request.email())) {
-            throw new DuplicateUserEmailException(request.email());
+        String name = request.name().trim();
+        String email = request.email().trim().toLowerCase();
+
+        if (userRepository.existsByEmailIgnoreCase(name)) {
+            throw new DuplicateUserEmailException(email);
         }
 
-        User user = new User(request.name(), request.email());
-
+        User user = new User(name, email);
         User savedUser = userRepository.save(user);
 
         return userMapper.toResponse(savedUser);
