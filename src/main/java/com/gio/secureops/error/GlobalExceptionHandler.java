@@ -5,13 +5,16 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.gio.secureops.order.OrderNotFoundException;
 import com.gio.secureops.product.CategoryInUseException;
 import com.gio.secureops.product.CategoryNotFoundException;
 import com.gio.secureops.product.DuplicateCategoryNameException;
+import com.gio.secureops.product.InsufficientStockException;
 import com.gio.secureops.product.ProductNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -69,6 +72,15 @@ public class GlobalExceptionHandler {
         );
     }
     
+    @ExceptionHandler()
+    public ResponseEntity<ApiErrorResponse> handleHttpMessageNotReadable(
+        HttpMessageNotReadableException ex,
+        HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST,
+             "Invalid request body", request);
+    }
+    
     @ExceptionHandler(ProductNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleProductNotFoundException(
         ProductNotFoundException ex,
@@ -101,6 +113,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleCategoryInUseException(
         CategoryInUseException ex,
         HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+            HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleOrderNotFoundException(
+        OrderNotFoundException ex,
+        HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+            HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ApiErrorResponse> handleInsufficentStockException(
+        InsufficientStockException ex,
+            HttpServletRequest request
     ) {
         return buildErrorResponse(
             HttpStatus.CONFLICT, ex.getMessage(), request);
