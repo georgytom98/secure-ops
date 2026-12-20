@@ -1,5 +1,8 @@
 package com.gio.secureops.membership;
 
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,5 +44,20 @@ public class MembershipService {
         OrganizationMembership savedMembership = membershipRepository.save(membership);
 
         return membershipMapper.toResponse(savedMembership);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MembershipResponse> findMembershipByUsers(Long userId) {
+        List<OrganizationMembership> memberships =
+            membershipRepository.findByUserId(userId);
+        
+        if (memberships.isEmpty()) return List.of();
+
+        List<MembershipResponse> membershipResponses =
+            memberships.stream()
+                .map(membership -> membershipMapper.toResponse(membership))
+                .toList();
+                
+        return membershipResponses;
     }
 }
