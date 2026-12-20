@@ -68,4 +68,24 @@ public class MembershipService {
             .map(membershipMapper::toResponse)
             .toList();
     }
+
+    @Transactional
+    public MembershipResponse updateRole(Long MembershipId, UpdateMembershipRoleRequest request) {
+        OrganizationMembership membership = membershipRepository.findById(MembershipId)
+            .orElseThrow(() -> new MembershipNotFoundException(MembershipId));
+        
+        membership.changeRole(request.role());
+
+        return membershipMapper.toResponse(membership);
+    }
+
+    @Transactional
+    public MembershipResponse updateStatus(Long MembershipId, UpdateMembershipStatusRequest request) {
+        OrganizationMembership membership = membershipRepository.findById(MembershipId)
+            .orElseThrow(() -> new MembershipNotFoundException(MembershipId));
+        
+        membership.changeStatus(request.status());
+
+        return membershipMapper.toResponse(membership);
+    }
 }
