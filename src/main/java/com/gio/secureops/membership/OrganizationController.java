@@ -1,7 +1,10 @@
 package com.gio.secureops.membership;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,6 +27,15 @@ public class OrganizationController {
         this.organizationService = organizationService;
         this.membershipService = membershipService;
     }
+    
+    @GetMapping("/{organizationId}/memberships")
+    public List<MembershipResponse> getMembershipsByOrganization(
+        @PathVariable Long organizationId
+    ) {
+        List<MembershipResponse> response =
+            membershipService.findMembershipByOrganization(organizationId);
+        return response;
+    }
 
     @PostMapping
     public ResponseEntity<OrganizationResponse> createOrganization(
@@ -42,4 +54,5 @@ public class OrganizationController {
             membershipService.addMembership(organizationId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+    
 }
