@@ -48,16 +48,25 @@ public class MembershipService {
 
     @Transactional(readOnly = true)
     public List<MembershipResponse> findMembershipByUsers(Long userId) {
-        List<OrganizationMembership> memberships =
-            membershipRepository.findByUserId(userId);
-        
-        if (memberships.isEmpty()) return List.of();
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException(userId);
+        }
 
-        List<MembershipResponse> membershipResponses =
-            memberships.stream()
-                .map(membership -> membershipMapper.toResponse(membership))
-                .toList();
-                
-        return membershipResponses;
+        return membershipRepository.findByUserId(userId)
+            .stream()
+            .map(membershipMapper::toResponse)
+            .toList();                
+    }
+
+    @Transactional(readOnly = true)
+    public List<MembershipResponse> findMembershipByOrganization(Long organizationId) {
+        if (!organizationRepository.existsById(organizationId)) {
+            throw new OrganizationNotFoundException(organizationId);
+        }
+
+        return membershipRepository.findByOrganizationId(organizationId)
+            .stream()
+            .map(membershipMapper::toResponse)
+            .toList();
     }
 }
