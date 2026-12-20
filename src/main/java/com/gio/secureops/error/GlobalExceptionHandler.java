@@ -187,7 +187,7 @@ public class GlobalExceptionHandler {
         HttpServletRequest request
     ) {
             return buildErrorResponse(
-            HttpStatus.CONFLICT, ex.getMessage(), request);
+            HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 
     @ExceptionHandler(OrganizationNotFoundException.class)
@@ -196,6 +196,6 @@ public class GlobalExceptionHandler {
         HttpServletRequest request
     ) {
             return buildErrorResponse(
-            HttpStatus.CONFLICT, ex.getMessage(), request);
+            HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 }
