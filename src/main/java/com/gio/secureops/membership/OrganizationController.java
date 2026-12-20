@@ -2,6 +2,7 @@ package com.gio.secureops.membership;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,9 +15,14 @@ import jakarta.validation.Valid;
 public class OrganizationController {
     
     private OrganizationService organizationService;
+    private MembershipService membershipService;
 
-    public OrganizationController(OrganizationService organizationService) {
+    public OrganizationController(
+        OrganizationService organizationService,
+        MembershipService membershipService
+    ) {
         this.organizationService = organizationService;
+        this.membershipService = membershipService;
     }
 
     @PostMapping
@@ -24,6 +30,16 @@ public class OrganizationController {
         @Valid @RequestBody CreateOrganizationRequest request
     ) {
         OrganizationResponse response = organizationService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/{organizationId}/memberships")
+    public ResponseEntity<MembershipResponse> addMembership(
+        @PathVariable Long organizationId,
+        @Valid @RequestBody AddMembershipRequest request
+    ) {
+        MembershipResponse response =
+            membershipService.addMembership(organizationId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }
