@@ -11,8 +11,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.gio.secureops.membership.DuplicateMembershipException;
 import com.gio.secureops.membership.DuplicateOrganizationNameException;
 import com.gio.secureops.membership.DuplicateUserEmailException;
+import com.gio.secureops.membership.OrganizationNotFoundException;
+import com.gio.secureops.membership.UserNotFoundException;
 import com.gio.secureops.order.OrderNotFoundException;
 import com.gio.secureops.product.CategoryInUseException;
 import com.gio.secureops.product.CategoryNotFoundException;
@@ -163,6 +166,33 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateOrganizationNameException.class)
     public ResponseEntity<ApiErrorResponse> handleDuplicateOrganizationNameException(
         DuplicateOrganizationNameException ex,
+        HttpServletRequest request
+    ) {
+            return buildErrorResponse(
+            HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateMembershipException.class)
+    public ResponseEntity<ApiErrorResponse> handleDuplicateMembershipException(
+        DuplicateMembershipException ex,
+        HttpServletRequest request
+    ) {
+            return buildErrorResponse(
+            HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserNotFoundException(
+        UserNotFoundException ex,
+        HttpServletRequest request
+    ) {
+            return buildErrorResponse(
+            HttpStatus.CONFLICT, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(OrganizationNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleOrganizationNotFoundException(
+        OrganizationNotFoundException ex,
         HttpServletRequest request
     ) {
             return buildErrorResponse(
