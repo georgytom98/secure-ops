@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.gio.secureops.membership.DuplicateMembershipException;
 import com.gio.secureops.membership.DuplicateOrganizationNameException;
 import com.gio.secureops.membership.DuplicateUserEmailException;
+import com.gio.secureops.membership.MembershipNotFoundException;
 import com.gio.secureops.membership.OrganizationNotFoundException;
 import com.gio.secureops.membership.UserNotFoundException;
 import com.gio.secureops.order.OrderNotFoundException;
@@ -193,6 +194,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(OrganizationNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleOrganizationNotFoundException(
         OrganizationNotFoundException ex,
+        HttpServletRequest request
+    ) {
+            return buildErrorResponse(
+            HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(MembershipNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleMembershipNotFoundException(
+        MembershipNotFoundException ex,
         HttpServletRequest request
     ) {
             return buildErrorResponse(
