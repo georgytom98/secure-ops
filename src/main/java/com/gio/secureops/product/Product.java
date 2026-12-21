@@ -58,6 +58,8 @@ public class Product {
     public Product(String name, BigDecimal price, Integer stockQuantity) {
         this.name = name;
         this.price = price;
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
         changeStockQuantity(stockQuantity);
     }
 
