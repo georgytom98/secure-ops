@@ -51,7 +51,7 @@ public class MembershipService {
             throw new UserNotFoundException(userId);
         }
 
-        return membershipRepository.findByUserId(userId)
+        return membershipRepository.findByUserIdWithUserAndOrganization(userId)
             .stream()
             .map(membershipMapper::toResponse)
             .toList();                
