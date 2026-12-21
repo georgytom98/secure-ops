@@ -2,11 +2,16 @@ package com.gio.secureops.membership;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MembershipService {
+
+    private static final Logger log =
+        LoggerFactory.getLogger(MembershipService.class);
     
     private OrganizaitonMembershipRepository membershipRepository;
     private UserRepository userRepository;
@@ -34,6 +39,10 @@ public class MembershipService {
             .orElseThrow(() -> new UserNotFoundException(request.userId()));
 
         if (membershipRepository.existsByUserIdAndOrganizationId(request.userId(), organizationId)) {
+            log.warn("Membership creation rejected because membership already exists:userId={}, organizationId={}",
+                user.getId(),
+                organization.getId()
+            );
             throw new DuplicateMembershipException(request.userId(), organizationId);
         }
 
@@ -41,6 +50,13 @@ public class MembershipService {
             new OrganizationMembership(user, organization, request.role());
 
         OrganizationMembership savedMembership = membershipRepository.save(membership);
+
+        log.info("Membership added: membershipId={}, userId={}, organizationId={}, role={}",
+            savedMembership.getId(),
+            user.getId(),
+            organization.getId(),
+            savedMembership.getRole()
+        );
 
         return membershipMapper.toResponse(savedMembership);
     }
@@ -71,8 +87,13 @@ public class MembershipService {
         OrganizationMembership membership = membershipRepository.findById(membershipId)
             .orElseThrow(() -> new MembershipNotFoundException(membershipId));
         
+        MembershipRole oldRole = membership.getRole();
         membership.changeRole(request.role());
 
+        log.info("Membership role changed: membershipId={}, oldRole={}, newRole={}",
+            oldRole,
+            membership.getRole()
+        );
         return membershipMapper.toResponse(membership);
     }
 
@@ -81,8 +102,13 @@ public class MembershipService {
         OrganizationMembership membership = membershipRepository.findById(membershipId)
             .orElseThrow(() -> new MembershipNotFoundException(membershipId));
         
+        MembershipStatus oldStatus = membership.getStatus();
         membership.changeStatus(request.status());
 
+        log.info("Membership status changes: membershipId={}, oldStatus={}, newStatus={}",
+            oldStatus,
+            membership.getStatus()
+        );
         return membershipMapper.toResponse(membership);
     }
 
@@ -91,6 +117,11 @@ public class MembershipService {
         OrganizationMembership membership = membershipRepository.findById(membershipId)
             .orElseThrow(() -> new MembershipNotFoundException(membershipId));
 
+        log.info("Membership removed: membershipId={}, userId={}, organizationId={}",
+            membership.getId(),
+            membership.getUser().getId(),
+            membership.getOrganization().getId()
+        );
         membershipRepository.delete(membership);
     }
 }
