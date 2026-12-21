@@ -70,9 +70,9 @@ public class MembershipService {
     }
 
     @Transactional
-    public MembershipResponse updateRole(Long MembershipId, UpdateMembershipRoleRequest request) {
-        OrganizationMembership membership = membershipRepository.findById(MembershipId)
-            .orElseThrow(() -> new MembershipNotFoundException(MembershipId));
+    public MembershipResponse updateRole(Long membershipId, UpdateMembershipRoleRequest request) {
+        OrganizationMembership membership = membershipRepository.findById(membershipId)
+            .orElseThrow(() -> new MembershipNotFoundException(membershipId));
         
         membership.changeRole(request.role());
 
@@ -80,12 +80,20 @@ public class MembershipService {
     }
 
     @Transactional
-    public MembershipResponse updateStatus(Long MembershipId, UpdateMembershipStatusRequest request) {
-        OrganizationMembership membership = membershipRepository.findById(MembershipId)
-            .orElseThrow(() -> new MembershipNotFoundException(MembershipId));
+    public MembershipResponse updateStatus(Long membershipId, UpdateMembershipStatusRequest request) {
+        OrganizationMembership membership = membershipRepository.findById(membershipId)
+            .orElseThrow(() -> new MembershipNotFoundException(membershipId));
         
         membership.changeStatus(request.status());
 
         return membershipMapper.toResponse(membership);
+    }
+
+    @Transactional
+    public void removeMembership(Long membershipId) {
+        OrganizationMembership membership = membershipRepository.findById(membershipId)
+            .orElseThrow(() -> new MembershipNotFoundException(membershipId));
+
+        membershipRepository.delete(membership);
     }
 }

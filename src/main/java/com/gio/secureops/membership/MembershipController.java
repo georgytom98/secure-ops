@@ -1,5 +1,7 @@
 package com.gio.secureops.membership;
 
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -32,5 +34,11 @@ public class MembershipController {
         @Valid @RequestBody UpdateMembershipStatusRequest request
     ) {
         return membershipService.updateStatus(membershipId, request);
+    }
+
+    @DeleteMapping("/{membershipId}")
+    public ResponseEntity<Void> removeMembership(@PathVariable Long membershipId) {
+        membershipService.removeMembership(membershipId);
+        return ResponseEntity.noContent().build();
     }
 }
