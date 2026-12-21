@@ -1,5 +1,7 @@
 package com.gio.secureops.order;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -10,6 +12,9 @@ import com.gio.secureops.product.ProductRepository;
 
 @Service
 public class OrderService {
+
+    private static final Logger log =
+        LoggerFactory.getLogger(OrderService.class);
     
     private OrderRepository orderRepository;
     private ProductRepository productRepository;
@@ -34,6 +39,12 @@ public class OrderService {
                 .orElseThrow(() -> new ProductNotFoundException(item.productId()));
             
             if (!product.hasEnoughStock(item.quantity())) {
+                log.warn("Order placement rejected due to insufficent stock: productId={}, requestedQuantity={}, availableQuantity={}",
+                    product.getId(),
+                    item.quantity(),
+                    product.getStockQuantity()
+                );
+                
                 throw new InsufficientStockException(
                     item.productId(),
                     item.quantity(),
@@ -46,6 +57,12 @@ public class OrderService {
         }
 
         Order savedOrder = orderRepository.save(order);
+
+        log.info("Order placed: orderId={}, itemCount={}, totalAmount={}",
+            savedOrder.getId(),
+            savedOrder.getItems().size(),
+            savedOrder.getTotalAmount()
+        );
 
         return orderMapper.toResponse(savedOrder);
     }
