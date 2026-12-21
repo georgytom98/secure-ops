@@ -7,6 +7,8 @@ target/
 ### Under-developed ###
 src/main/java/com/gio/secureops/payment/
 src/main/resources/db/migration/V11__create_payment_attempts_table.sql
+src/main/resources/db/migration/V13__add_index_to_payment_attempts_table.sql
+
 ### STS ###
 .apt_generated
 .classpath
