@@ -63,10 +63,7 @@ public class MembershipService {
             throw new OrganizationNotFoundException(organizationId);
         }
 
-        return membershipRepository.findByOrganizationId(organizationId)
-            .stream()
-            .map(membershipMapper::toResponse)
-            .toList();
+        return membershipRepository.findMembershipResponsesByOrganizationId(organizationId);
     }
 
     @Transactional

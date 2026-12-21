@@ -27,6 +27,29 @@ public interface OrganizaitonMembershipRepository extends JpaRepository<Organiza
 
     @Query(
         """
+        select new com.gio.secureops.membership.MembershipResponse(
+            m.id,
+            u.id,
+            u.name,
+            u.email,
+            o.id,
+            o.name,
+            m.role,
+            m.status,
+            m.joinedAt
+        )
+        from OrganizationMembership m
+        join m.user u
+        join m.organization o
+        where o.id = :organizationId
+        """
+    )
+    List<MembershipResponse> findMembershipResponsesByOrganizationId(
+        @Param("organizationId") Long organizationId
+    );
+
+    @Query(
+        """
         select m from OrganizationMembership m
         join fetch m.user
         join fetch m.organization
