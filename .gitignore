@@ -4,6 +4,10 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+### Under-developed ###
+src/main/java/com/gio/secureops/payment/
+src/main/java/com/gio/secureops/resources/db/migration/V11__create_payment_attempts_table.sql
+
 ### STS ###
 .apt_generated
 .classpath
