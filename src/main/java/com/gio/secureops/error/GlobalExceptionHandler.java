@@ -3,6 +3,8 @@ package com.gio.secureops.error;
 import java.time.Instant;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -28,6 +30,9 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = 
+        LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private ResponseEntity<ApiErrorResponse> buildErrorResponse(
         HttpStatus status,
@@ -207,5 +212,23 @@ public class GlobalExceptionHandler {
     ) {
             return buildErrorResponse(
             HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiErrorResponse> handleUnexpectedException(
+        Exception ex,
+        HttpServletRequest request
+    ) {
+        log.error("Unexpected exception while handling request: method={}, path={}",
+            request.getMethod(),
+            request.getRequestURI(),
+            ex
+        );
+
+        return buildErrorResponse(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "An unexpected error occured",
+            request
+        );
     }
 }
