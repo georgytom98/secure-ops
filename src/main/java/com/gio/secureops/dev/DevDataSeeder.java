@@ -38,13 +38,13 @@ public class DevDataSeeder {
         
         log.info("Dev data seeding started");
 
-        insertDevCategory("Dev Paints");
-        insertDevCategory("Dev Bushes");
-        insertDevCategory("Dev Medium Gel");
+        insertCategoryIfMissing("Dev Paints");
+        insertCategoryIfMissing("Dev Bushes");
+        insertCategoryIfMissing("Dev Medium Gel");
 
-        Long devPaintsId = getDevIdByName("Dev Paints");
-        Long devBrushId = getDevIdByName("Dev Brushes");
-        Long devMediumId = getDevIdByName("Dev Medium Gel");
+        Long devPaintsId = findCategoryIdByName("Dev Paints");
+        Long devBrushId = findCategoryIdByName("Dev Brushes");
+        Long devMediumId = findCategoryIdByName("Dev Medium Gel");
 
         insertDevProduct(
             "Dev Liquitex Crimson Red", new BigDecimal("16.79"), 18, devPaintsId, "Development seed Liquitex Crimson Red");
@@ -67,7 +67,7 @@ public class DevDataSeeder {
         log.info("Dev Data seeding completed");
     }
 
-    private void insertDevCategory(String name) {
+    private void insertCategoryIfMissing(String name) {
         jdbcTemplate.update("""
             INSERT IGNORE INTO categories(name)
             VALUES (?)
@@ -76,7 +76,7 @@ public class DevDataSeeder {
         );
     }
 
-    private Long getDevIdByName(String name) {
+    private Long findCategoryIdByName(String name) {
         return jdbcTemplate.queryForObject(
             "SELECT id FROM products WHERE name = ?",
             Long.class,
