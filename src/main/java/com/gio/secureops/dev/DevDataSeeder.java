@@ -13,9 +13,9 @@ import jakarta.annotation.PostConstruct;
 @Profile("dev")
 @Component
 public class DevDataSeeder {
-    
-    private static final Logger log = 
-        LoggerFactory.getLogger(DevDataSeeder.class);
+
+    private static final Logger log =
+            LoggerFactory.getLogger(DevDataSeeder.class);
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -24,22 +24,21 @@ public class DevDataSeeder {
     }
 
     @PostConstruct
-    public void seedDevData() {
-
-        Integer count = jdbcTemplate.queryForObject(
-            "select COUNT(*) from products where name like 'Dev %'",
-            Integer.class
+    public void seed() {
+        Integer existingDevProducts = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM products WHERE name LIKE 'Dev %'",
+                Integer.class
         );
 
-        if (count != null && count > 0) {
-            log.info("Dev data seeding skipped: Dev items alreay populated");
+        if (existingDevProducts != null && existingDevProducts > 0) {
+            log.info("Dev data seeding skipped: dev products already exist");
             return;
         }
-        
+
         log.info("Dev data seeding started");
 
         insertCategoryIfMissing("Dev Paints");
-        insertCategoryIfMissing("Dev Bushes");
+        insertCategoryIfMissing("Dev Brushes");
         insertCategoryIfMissing("Dev Medium Gel");
 
         Long devPaintsId = findCategoryIdByName("Dev Paints");
@@ -71,17 +70,25 @@ public class DevDataSeeder {
         jdbcTemplate.update("""
             INSERT IGNORE INTO categories(name)
             VALUES (?)
-            """,
-            name
-        );
+            """, name);
     }
 
     private Long findCategoryIdByName(String name) {
         return jdbcTemplate.queryForObject(
-            "SELECT id FROM products WHERE name = ?",
+            "SELECT id FROM categories WHERE name = ?",
             Long.class,
             name
         );
+        /*
+        if uncertain row does exits, use queryForList
+
+        List<Long> results = jdbcTemplate.queryForList(
+            "SELECT id FROM categories WHERE name = ?",
+            Long.class,
+            name
+        );
+        return results.isEmpty() ? null : results.get(0);
+         */
     }
 
     private void insertDevProduct(
@@ -93,9 +100,9 @@ public class DevDataSeeder {
             INSERT INTO products(
                 name,
                 price,
-                categoryId,
+                category_id,
                 description,
-                stockQuantity
+                stock_quantity
             ) VALUES (?, ?, ?, ?, ?)
         """, name, price, categoryId, description, stockQuantiy);
     }
