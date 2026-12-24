@@ -12,12 +12,18 @@ public class OrderPlacedEventListener {
     private static final Logger log =
         LoggerFactory.getLogger(OrderPlacedEventListener.class);
     
+    private final OrderNotificationService orderNotificationService;
+
+    public OrderPlacedEventListener(OrderNotificationService orderNotificationService) {
+        this.orderNotificationService = orderNotificationService;
+    }
+
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleOrderPlacedEvent(OrderPlacedEvent event) {
-        log.info("OrderPlacedEvent handled after commit: orderId={}, itemCount={}, totalAmount=${}",
-            event.orderId(),
-            event.itemCount(),
-            event.totalAmount()
+        log.info("OrderPlacedEvent received after commit: orderId={}",
+            event.orderId()
         );
+
+        orderNotificationService.sendOrderPlacedNotification(event);
     }
 }
