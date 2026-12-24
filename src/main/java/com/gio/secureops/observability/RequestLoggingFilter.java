@@ -40,7 +40,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
         } finally {
             long durationMs = System.currentTimeMillis() - startTime;
 
-            log.info("Http {} {} completed status={} duration={}",
+            log.info("Http {} {} completed status={} durationMs={}",
                 request.getMethod(),
                 request.getRequestURI(),
                 response.getStatus(),

@@ -11,7 +11,7 @@ public class OrderNotificationService {
     private static final Logger log =
         LoggerFactory.getLogger(OrderNotificationService.class);
 
-    @Async("noficationTaskExecutor")
+    @Async("notificationTaskExecutor")
     public void sendOrderPlacedNotification(OrderPlacedEvent event) {
         try {
             log.info("Async order notification started: orderId={}", event.orderId());
