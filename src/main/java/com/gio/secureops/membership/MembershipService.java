@@ -20,17 +20,20 @@ public class MembershipService {
     private UserRepository userRepository;
     private OrganizationRepository organizationRepository;
     private MembershipMapper membershipMapper;
+    private MembershipCacheService membershipCacheService;
 
     public MembershipService(
         OrganizaitonMembershipRepository membershipRepository,
         UserRepository userRepository,
         OrganizationRepository organizationRepository,
-        MembershipMapper membershipMapper
+        MembershipMapper membershipMapper,
+        MembershipCacheService membershipCacheService
     ) {
         this.membershipRepository = membershipRepository;
         this.userRepository = userRepository;
         this.organizationRepository = organizationRepository;
         this.membershipMapper = membershipMapper;
+        this.membershipCacheService = membershipCacheService;
     }
 
     @Transactional
