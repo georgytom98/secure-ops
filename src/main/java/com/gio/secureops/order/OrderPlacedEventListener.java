@@ -14,7 +14,7 @@ public class OrderPlacedEventListener {
     
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleOrderPlacedEvent(OrderPlacedEvent event) {
-        log.info("OrderPlacedEvent handled after commit: orderId={}, itemCount={}, totalAmount={}",
+        log.info("OrderPlacedEvent handled after commit: orderId={}, itemCount={}, totalAmount=${}",
             event.orderId(),
             event.itemCount(),
             event.totalAmount()
