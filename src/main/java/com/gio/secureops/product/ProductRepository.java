@@ -25,6 +25,8 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
         BigDecimal maxPrice
     );
 
+    List<Product> findByStockQuantityLessThanEqualOrderByStockQuantityAsc(Integer stockQuantity);
+    
     boolean existsByCategoryId(Long categoryId);
     
     @Query(
