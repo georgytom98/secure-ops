@@ -2,6 +2,7 @@ package com.gio.secureops.order;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,15 +20,18 @@ public class OrderService {
     private OrderRepository orderRepository;
     private ProductRepository productRepository;
     private OrderMapper orderMapper;
+    private ApplicationEventPublisher eventPublisher;
 
     public OrderService(
         OrderRepository orderRepository,
         ProductRepository productRepository,
-        OrderMapper orderMapper
+        OrderMapper orderMapper,
+        ApplicationEventPublisher eventPublisher
     ) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.orderMapper = orderMapper;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -58,11 +62,19 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
+        
         log.info("Order placed: orderId={}, itemCount={}, totalAmount={}",
             savedOrder.getId(),
             savedOrder.getItems().size(),
             savedOrder.getTotalAmount()
         );
+    
+        eventPublisher.publishEvent(new OrderPlacedEvent(
+            savedOrder.getId(),
+            savedOrder.getItems().size(),
+            savedOrder.getTotalAmount(),
+            savedOrder.getCreatedAt()
+        ));
 
         return orderMapper.toResponse(savedOrder);
     }
