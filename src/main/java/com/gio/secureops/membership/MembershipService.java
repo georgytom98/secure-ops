@@ -4,8 +4,11 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.gio.secureops.config.CacheNames;
 
 @Service
 public class MembershipService {
@@ -61,6 +64,10 @@ public class MembershipService {
         return membershipMapper.toResponse(savedMembership);
     }
 
+    @Cacheable(
+        cacheNames = CacheNames.MEMBERSHIPS_BY_USER,
+        key = "#userId"
+    )
     @Transactional(readOnly = true)
     public List<MembershipResponse> findMembershipByUsers(Long userId) {
         if (!userRepository.existsById(userId)) {
@@ -72,7 +79,11 @@ public class MembershipService {
             .map(membershipMapper::toResponse)
             .toList();                
     }
-
+    
+    @Cacheable(
+        cacheNames = CacheNames.MEMBERSHIPS_BY_ORGANIZATION,
+        key = "#organizationId"
+    )
     @Transactional(readOnly = true)
     public List<MembershipResponse> findMembershipByOrganization(Long organizationId) {
         if (!organizationRepository.existsById(organizationId)) {
