@@ -33,8 +33,8 @@ public class LowStockReportJob {
     }
 
     @Scheduled(
-        initialDelayString = "${app.jobs.low-stock-report:10000}",
-        fixedDelayString = "${app.jobs.low-stock-report:30000}"
+        initialDelayString = "${app.jobs.low-stock-report.initial-delay-ms:10000}",
+        fixedDelayString = "${app.jobs.low-stock-report.fixed-delay-ms:30000}"
     )
     @Transactional(readOnly = true)
     public void logLowStockProducts() {

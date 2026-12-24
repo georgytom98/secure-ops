@@ -62,7 +62,6 @@ public class OrderService {
 
         Order savedOrder = orderRepository.save(order);
 
-        
         log.info("Order placed: orderId={}, itemCount={}, totalAmount={}",
             savedOrder.getId(),
             savedOrder.getItems().size(),

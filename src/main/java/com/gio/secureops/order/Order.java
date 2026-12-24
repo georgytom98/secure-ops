@@ -63,7 +63,7 @@ public class Order {
     }
     
     public Long getId() {
-        return this.getId();
+        return this.id;
     }
 
     public OrderStatus getStatus() {
@@ -71,7 +71,7 @@ public class Order {
     }
 
     public BigDecimal getTotalAmount() {
-        return this.getTotalAmount();
+        return this.totalAmount;
     }
 
     public Instant getCreatedAt() {
