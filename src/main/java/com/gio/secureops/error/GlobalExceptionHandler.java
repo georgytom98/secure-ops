@@ -24,6 +24,8 @@ import com.gio.secureops.product.CategoryInUseException;
 import com.gio.secureops.product.CategoryNotFoundException;
 import com.gio.secureops.product.DuplicateCategoryNameException;
 import com.gio.secureops.product.InsufficientStockException;
+import com.gio.secureops.product.InvalidFileUploadException;
+import com.gio.secureops.product.ProductImageNotFoundException;
 import com.gio.secureops.product.ProductNotFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -208,6 +210,24 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MembershipNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleMembershipNotFoundException(
         MembershipNotFoundException ex,
+        HttpServletRequest request
+    ) {
+            return buildErrorResponse(
+            HttpStatus.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(InvalidFileUploadException.class)
+    public ResponseEntity<ApiErrorResponse> handleMembershipNotFoundException(
+        InvalidFileUploadException ex,
+        HttpServletRequest request
+    ) {
+            return buildErrorResponse(
+            HttpStatus.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ProductImageNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleMembershipNotFoundException(
+        ProductImageNotFoundException ex,
         HttpServletRequest request
     ) {
             return buildErrorResponse(
