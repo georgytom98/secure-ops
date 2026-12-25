@@ -57,6 +57,8 @@ public class MembershipService {
 
         OrganizationMembership savedMembership = membershipRepository.save(membership);
 
+        membershipCacheService.evictMembershipCaches(organization.getId(), user.getId());
+        
         log.info("Membership added: membershipId={}, userId={}, organizationId={}, role={}",
             savedMembership.getId(),
             user.getId(),
@@ -101,8 +103,13 @@ public class MembershipService {
         OrganizationMembership membership = membershipRepository.findById(membershipId)
             .orElseThrow(() -> new MembershipNotFoundException(membershipId));
         
+        Long userId = membership.getUser().getId();
+        Long organizationId = membership.getOrganization().getId();
+
         MembershipRole oldRole = membership.getRole();
         membership.changeRole(request.role());
+
+        membershipCacheService.evictMembershipCaches(organizationId, userId);
 
         log.info("Membership role changed: membershipId={}, oldRole={}, newRole={}",
             oldRole,
@@ -116,8 +123,13 @@ public class MembershipService {
         OrganizationMembership membership = membershipRepository.findById(membershipId)
             .orElseThrow(() -> new MembershipNotFoundException(membershipId));
         
+        Long userId = membership.getUser().getId();
+        Long organizationId = membership.getOrganization().getId();
+
         MembershipStatus oldStatus = membership.getStatus();
         membership.changeStatus(request.status());
+
+        membershipCacheService.evictMembershipCaches(organizationId, userId);
 
         log.info("Membership status changes: membershipId={}, oldStatus={}, newStatus={}",
             oldStatus,
@@ -131,6 +143,11 @@ public class MembershipService {
         OrganizationMembership membership = membershipRepository.findById(membershipId)
             .orElseThrow(() -> new MembershipNotFoundException(membershipId));
 
+        Long userId = membership.getUser().getId();
+        Long organizationId = membership.getOrganization().getId();
+
+        membershipCacheService.evictMembershipCaches(organizationId, userId);
+        
         log.info("Membership removed: membershipId={}, userId={}, organizationId={}",
             membership.getId(),
             membership.getUser().getId(),
