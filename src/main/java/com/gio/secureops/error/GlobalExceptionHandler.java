@@ -234,6 +234,30 @@ public class GlobalExceptionHandler {
             HttpStatus.NOT_FOUND, ex.getMessage(), request);
     }
 
+    @ExceptionHandler(InvalidFileUploadException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidFileUpload(
+        InvalidFileUploadException ex,
+        HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+            HttpStatus.BAD_REQUEST,
+            ex.getMessage(),
+            request
+        );
+    }
+
+    @ExceptionHandler(ProductImageNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleProductImageNotFound(
+        ProductImageNotFoundException ex,
+        HttpServletRequest request
+    ) {
+        return buildErrorResponse(
+            HttpStatus.NOT_FOUND,
+            ex.getMessage(),
+            request
+        );
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpectedException(
         Exception ex,

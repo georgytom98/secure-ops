@@ -31,7 +31,7 @@ public class ProductImageService {
     public ProductImageService(
         ProductImageRepository productImageRepository,
         ProductRepository productRepository,
-        @Value("${app.storage.prouct-image-directory}") String productImageDirectory
+        @Value("${app.storage.product-image-directory}") String productImageDirectory
     ) {
         this.productImageRepository = productImageRepository;
         this.productRepository = productRepository;
@@ -117,7 +117,7 @@ public class ProductImageService {
         }
         String contentType = file.getContentType();
 
-        if (contentType == null || ALLOWED_CONTENT_TYPES.contains(file.getContentType())) {
+        if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(file.getContentType())) {
             throw new InvalidFileUploadException("Only JPEG, PNG, WEBP images are allowed");
         }
     }
