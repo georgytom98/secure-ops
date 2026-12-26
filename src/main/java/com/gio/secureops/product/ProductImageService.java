@@ -205,9 +205,9 @@ public class ProductImageService {
         );
     }
 
-    private record ProductImageDownload(
+    public record ProductImageDownload(
         Resource resource,
         String contentType,
-        String origianlFilename
+        String originalFilename
     ) {}
 }
