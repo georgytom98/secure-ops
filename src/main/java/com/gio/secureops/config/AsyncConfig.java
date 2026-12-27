@@ -40,6 +40,9 @@ public class AsyncConfig {
                     } else {
                         MDC.clear();
                     }
+
+                    runnable.run();
+                    
                 } finally {
                     if (previousContext != null) {
                         MDC.setContextMap(previousContext);

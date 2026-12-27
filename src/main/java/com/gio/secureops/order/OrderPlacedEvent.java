@@ -7,6 +7,6 @@ public record OrderPlacedEvent(
     Long orderId,
     int itemCount,
     BigDecimal totalAmount,
-    Instant occuredAt
+    Instant occurredAt
 ) {
 }
