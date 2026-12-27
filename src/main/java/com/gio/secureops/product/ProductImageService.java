@@ -31,7 +31,7 @@ public class ProductImageService {
     public ProductImageService(
         ProductImageRepository productImageRepository,
         ProductRepository productRepository,
-        @Value("${app.storage.product-image-directory}") String productImageDirectory
+        @Value("${app.storage.product-images-directory}") String productImageDirectory
     ) {
         this.productImageRepository = productImageRepository;
         this.productRepository = productRepository;

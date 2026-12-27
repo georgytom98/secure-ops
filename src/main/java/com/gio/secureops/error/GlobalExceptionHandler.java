@@ -217,25 +217,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidFileUploadException.class)
-    public ResponseEntity<ApiErrorResponse> handleMembershipNotFoundException(
-        InvalidFileUploadException ex,
-        HttpServletRequest request
-    ) {
-            return buildErrorResponse(
-            HttpStatus.BAD_REQUEST, ex.getMessage(), request);
-    }
-
-    @ExceptionHandler(ProductImageNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleMembershipNotFoundException(
-        ProductImageNotFoundException ex,
-        HttpServletRequest request
-    ) {
-            return buildErrorResponse(
-            HttpStatus.NOT_FOUND, ex.getMessage(), request);
-    }
-
-    @ExceptionHandler(InvalidFileUploadException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidFileUpload(
+    public ResponseEntity<ApiErrorResponse> handleInvalidFileUploadException(
         InvalidFileUploadException ex,
         HttpServletRequest request
     ) {
@@ -247,7 +229,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ProductImageNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleProductImageNotFound(
+    public ResponseEntity<ApiErrorResponse> handleProductImageNotFoundException(
         ProductImageNotFoundException ex,
         HttpServletRequest request
     ) {
