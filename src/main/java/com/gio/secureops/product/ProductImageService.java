@@ -120,6 +120,61 @@ public class ProductImageService {
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(file.getContentType())) {
             throw new InvalidFileUploadException("Only JPEG, PNG, WEBP images are allowed");
         }
+
+        if (!hasValidImageSignature(file, contentType)) {
+            throw new InvalidFileUploadException(
+                "File content does not match the declared image type"
+            );
+        };
+    }
+
+    private boolean hasValidImageSignature(MultipartFile file, String contentType) {
+        try {
+            byte[] header = file.getInputStream().readNBytes(12);
+
+            return switch (contentType) {
+                case "image/jpeg" -> isJpeg(header);
+                case "image/png" -> isPng(header);
+                case "image/webp" -> isWebP(header);
+                default -> false;
+            };            
+        } catch (IOException ex) {
+            throw new InvalidFileUploadException("Could not read uploaded file");
+        }
+    }
+
+	// FF D8 FF
+    private boolean isJpeg(byte[] header) {
+        return header.length >= 3
+            &&(header[0] & 0xFF) == 0xFF 
+            &&(header[1] & 0xFF) == 0xD8  
+            &&(header[2] & 0xFF) == 0xFF;
+    }
+
+    // 89 50 4E 47 0D 0A 1A 0A
+    private boolean isPng(byte[] header) {
+        return header.length >= 8 
+            &&(header[0] & 0xFF) == 0x89 
+            && header[1] == 0x50 
+            && header[2] == 0x4E 
+            && header[3] == 0x47 
+            && header[4] == 0x0D 
+            && header[5] == 0x0A 
+            && header[6] == 0x1A 
+            && header[7] == 0x0A;
+    }
+
+    // RIFF(0-3) WEBP(8-11)
+    private boolean isWebP(byte[] header) {
+        return header.length >= 12
+            && header[0] == 'R'
+            && header[1] == 'I'
+            && header[2] == 'F'
+            && header[3] == 'F'
+            && header[8] == 'W'
+            && header[9] == 'E'
+            && header[10] == 'B'
+            && header[11] == 'P';
     }
 
     private void createStorageDirectoryIfNeeded() {
