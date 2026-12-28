@@ -81,6 +81,14 @@ public class ProductImageController {
             .body(download.resource());
     }
 
+    @Operation(
+        summary = "Get product image metadata",
+        description = "Returns metadata for a product image without downloading the image bytes."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Product image metadata returned successfully"),
+        @ApiResponse(responseCode = "404", description = "Product image not found")
+    })
     @GetMapping("/metadata")
     public ResponseEntity<ProductImageResponse> getProductImageMetadata(
         @PathVariable Long productId
