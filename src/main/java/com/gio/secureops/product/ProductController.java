@@ -49,7 +49,7 @@ public class ProductController {
     @ApiResponses({
         @ApiResponse(
             responseCode = "200",
-            description = "Product found"
+            description = "Products returned successfully"
         ),
         @ApiResponse(
             responseCode = "400",
