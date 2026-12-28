@@ -15,8 +15,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+@Tag(
+    name = "Products",
+    description = "Product catalog endpoints including search, create, update, stock, and category data."
+)
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
