@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.gio.secureops.error.ApiErrorResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -66,9 +67,22 @@ public class ProductController {
         // @RequestParam(name = "minPrice", required = false) BigDecimal minPrice,
         // @RequestParam(name = "minPrice", required = false) BigDecimal maxPrice,
         // @RequestParam(name = "name", required = false) String name,
-
+        @Parameter(
+            description = "Zero-based page number",
+            example = "0"
+        )
         @RequestParam(name = "page", defaultValue = "0") int page,
+
+        @Parameter(
+            description = "Page size. Values above the configured maximum are capped.",
+            example = "10"
+        )
         @RequestParam(name = "size", defaultValue = "10") int size,
+
+        @Parameter(
+            description = "Multi-column Sort format: field1,field2<optional>,field3<optional>,direction. Supported fields: id, name, price, stockQuantity, createdAt, updatedAt.",
+            example = "price,stockQuantity,desc"
+        )
         @RequestParam(name = "sort", defaultValue = "id,desc") String sort
     ) {
         return productService.findPageResponse(criteria, page, size, sort); 
