@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
+@Schema(description = "Request body for fully updating a product")
 public record UpdateProductRequest(
 
     @Schema(
