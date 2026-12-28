@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+@Schema(description = "Single product line inside an order request")
 public record PlaceOrderItemRequest(
 
     @Schema(description = "ID of the product to order", example = "1")
