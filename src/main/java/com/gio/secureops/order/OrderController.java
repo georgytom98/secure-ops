@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -24,6 +25,12 @@ public class OrderController {
         this.orderService = orderService;
     }
 
+    @Operation(
+        summary = "Place a new order",
+        description = """
+            Create a new order, reduces product stock, publishes an order event after
+            commit, and triggers async fake email and WebSocket notification flows."""
+    )
     @PostMapping
     public ResponseEntity<OrderResponse> placeOrder(
         @Valid @RequestBody PlaceOrderRequest request
