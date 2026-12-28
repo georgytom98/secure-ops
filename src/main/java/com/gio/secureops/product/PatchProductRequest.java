@@ -22,7 +22,6 @@ public record PatchProductRequest(
     @Size(max = 100, message = "name must be within 100 characters")
     String name,
 
-
     @Schema(
         description = "New product price. Leave absent to keep the current price.",
         example = "34.99",

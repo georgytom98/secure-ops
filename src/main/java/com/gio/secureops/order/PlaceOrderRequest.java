@@ -2,12 +2,17 @@ package com.gio.secureops.order;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 
+@Schema(description = "Request body for placing a new order")
 public record PlaceOrderRequest(
-    
-    @NotEmpty(message = "items must not be empty")
+
+    @Schema(
+        description = "Items to include in the order"
+    )
+    @NotEmpty
     List<@Valid PlaceOrderItemRequest> items
 ) {
 }
