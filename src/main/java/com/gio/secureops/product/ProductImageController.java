@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(
@@ -28,9 +33,24 @@ public class ProductImageController {
         this.productImageService = productImageService;
     }
 
+    @Operation(
+        summary = "upload product image",
+        description = "Uploads or replaces the image for a product. Accepts JPEG, PNG, and WEBP files."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Product Image uploaded successfully"),
+        @ApiResponse(responseCode = "400", description = "Invalid file upload"),
+        @ApiResponse(responseCode = "404", description = "Produc not found")
+    })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductImageResponse> uploadProductImage(
         @PathVariable Long productId,
+
+        @Parameter(
+            description = "Image file to upload. Supported types: JPEG, PNG, WEBP.",
+            required = true,
+            schema = @Schema(type = "string", format = "binary")
+        )
         @RequestPart("file") MultipartFile file
     ) {
         ProductImageResponse response = 
@@ -39,6 +59,14 @@ public class ProductImageController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(
+        summary = "Download product image",
+        description = "Returns the product image bytes with the stored image content type."
+    )
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Product image download successful"),
+        @ApiResponse(responseCode = "404", description = "Product image not found")
+    })
     @GetMapping
     public ResponseEntity<Resource> downloadProductImage(
         @PathVariable Long productId
