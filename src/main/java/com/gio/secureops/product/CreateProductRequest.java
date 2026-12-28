@@ -14,7 +14,7 @@ public record CreateProductRequest(
 
     @Schema(
         description = "Product name",
-        example = "Wireless Mouse"
+        example = "Liquitex Heavy Body Ultramarine Blue Acrylic"
     )
     @NotBlank
     @Size(max = 100)
