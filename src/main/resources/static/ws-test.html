@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Order WebSocket Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+        }
+
+        #status {
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        #messages {
+            border: 1px solid #ccc;
+            padding: 1rem;
+            min-height: 200px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+<h1>Order WebSocket Test</h1>
+
+<div id="status">Connecting...</div>
+<div id="messages"></div>
+
+<script>
+    const statusElement = document.getElementById("status");
+    const messagesElement = document.getElementById("messages");
+
+    const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+    const socket = new WebSocket(`${protocol}://${window.location.host}/ws/order-notifications`);
+
+    function logMessage(message) {
+        const now = new Date().toLocaleTimeString();
+        messagesElement.textContent += `[${now}] ${message}\n`;
+    }
+
+    socket.onopen = function () {
+        statusElement.textContent = "Connected";
+        logMessage("WebSocket connected");
+    };
+
+    socket.onmessage = function (event) {
+        const data = JSON.parse(event.data);
+
+        logMessage(
+            `Order notification received: orderId=${data.orderId}, ` +
+            `itemCount=${data.itemCount}, totalAmount=${data.totalAmount}`
+        );
+    };
+
+    socket.onclose = function () {
+        statusElement.textContent = "Disconnected";
+        logMessage("WebSocket disconnected");
+    };
+
+    socket.onerror = function () {
+        statusElement.textContent = "Error";
+        logMessage("WebSocket error");
+    };
+</script>
+</body>
+</html>
