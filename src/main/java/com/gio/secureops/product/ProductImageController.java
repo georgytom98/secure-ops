@@ -12,8 +12,11 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.gio.secureops.error.ApiErrorResponse;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -38,9 +41,17 @@ public class ProductImageController {
         description = "Uploads or replaces the image for a product. Accepts JPEG, PNG, and WEBP files."
     )
     @ApiResponses({
-        @ApiResponse(responseCode = "201", description = "Product Image uploaded successfully"),
-        @ApiResponse(responseCode = "400", description = "Invalid file upload"),
-        @ApiResponse(responseCode = "404", description = "Produc not found")
+        @ApiResponse(responseCode = "200", description = "Product Image uploaded successfully"),
+        @ApiResponse(responseCode = "400",
+            description = "Invalid file upload",
+            content = @Content(
+                schema = @Schema(implementation = ApiErrorResponse.class)
+        )),
+        @ApiResponse(responseCode = "404",
+            description = "Produc not found",
+            content = @Content(
+                schema = @Schema(implementation = ApiErrorResponse.class)
+        ))
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductImageResponse> uploadProductImage(
@@ -86,8 +97,8 @@ public class ProductImageController {
         description = "Returns metadata for a product image without downloading the image bytes."
     )
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Product image metadata returned successfully"),
-        @ApiResponse(responseCode = "404", description = "Product image not found")
+        @ApiResponse(responseCode = "200",description = "Product image metadata returned successfully"),
+        @ApiResponse(responseCode = "404",description = "Product image not found")
     })
     @GetMapping("/metadata")
     public ResponseEntity<ProductImageResponse> getProductImageMetadata(
