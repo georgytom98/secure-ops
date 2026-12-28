@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -31,6 +33,13 @@ public class OrderController {
             Create a new order, reduces product stock, publishes an order event after
             commit, and triggers async fake email and WebSocket notification flows."""
     )
+   
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Order placed successfull"),
+        @ApiResponse(responseCode = "400", description = "Invalid product request"),
+        @ApiResponse(responseCode = "404", description = "Product not found"),
+        @ApiResponse(responseCode = "409", description = "Insufficient stock"),
+    }) 
     @PostMapping
     public ResponseEntity<OrderResponse> placeOrder(
         @Valid @RequestBody PlaceOrderRequest request
