@@ -2,29 +2,45 @@ package com.gio.secureops.product;
 
 import java.math.BigDecimal;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import jakarta.validation.constraints.PositiveOrZero;
 
+@Schema(description = "Request body for creating a product")
 public record CreateProductRequest(
-    
-    @NotBlank(message = "name must not be blank")
-    @Size(max = 100, message = "name must be within 100 characters")
+
+    @Schema(
+        description = "Product name",
+        example = "Wireless Mouse"
+    )
+    @NotBlank
+    @Size(max = 100)
     String name,
 
-    @DecimalMin(value = "0.01", message = "price must be positive")
-    @NotNull(message = "price is required")
+    @Schema(
+        description = "Product price",
+        example = "29.99"
+    )
+    @NotNull
+    @DecimalMin("0.01")
     BigDecimal price,
 
+    @Schema(
+        description = "Available stock quantity",
+        example = "20"
+    )
     @NotNull
-    @PositiveOrZero(message = "stock quantity is required")
+    @Min(0)
     Integer stockQuantity,
 
-    @NotNull(message = "category id is required")
-    @Positive(message = "category id must be postitive")
+    @Schema(
+        description = "ID of the category this product belongs to",
+        example = "2"
+    )
+    @NotNull
     Long categoryId
-) { 
+) {
 }
