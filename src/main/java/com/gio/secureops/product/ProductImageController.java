@@ -12,6 +12,12 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Tag(
+    name = "Product Images",
+    description = "Upload, download, and inspect product image metadata"
+)
 @RestController
 @RequestMapping("/api/products/{productId}/image")
 public class ProductImageController {
