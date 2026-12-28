@@ -15,7 +15,13 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gio.secureops.error.ApiErrorResponse;
+
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
@@ -40,6 +46,19 @@ public class ProductController {
         summary = "Search products",
         description = "Returns a paginated list of products with optional name and price and sorting."
     )
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Product found"
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Invalid query parameter",
+            content = @Content(
+                schema = @Schema(implementation = ApiErrorResponse.class)
+            )
+        )
+    })
     @GetMapping
     public ProductPageResponse findProducts(
         @ModelAttribute ProductSearchCriteria criteria,
