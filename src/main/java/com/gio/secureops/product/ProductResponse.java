@@ -11,13 +11,13 @@ public record ProductResponse(
     @Schema(example = "1")
     Long id,
 
-    @Schema(example = "Wireless Mouse")
+    @Schema(example = "Artists Loft Brush Set")
     String name,
 
     @Schema(example = "29.99")
     BigDecimal price,
 
-    @Schema(example = "Ergonomic wireless mouse with USB-C receiver")
+    @Schema(example = "12 pc Mixed Media Brush Set")
     String description,
 
     @Schema(example = "20")
