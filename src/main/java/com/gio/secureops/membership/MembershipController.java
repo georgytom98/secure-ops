@@ -8,8 +8,17 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gio.secureops.config.OpenApiConfig;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+@Tag(
+    name = "Memberships",
+    description = "User, organization, and membership management endpoints."
+)
+@SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
 @RestController
 @RequestMapping("/api/memberships")
 public class MembershipController {
