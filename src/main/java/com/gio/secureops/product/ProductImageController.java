@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.gio.secureops.config.OpenApiConfig;
 import com.gio.secureops.error.ApiErrorResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,6 +21,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 @Tag(
@@ -53,6 +55,7 @@ public class ProductImageController {
                 schema = @Schema(implementation = ApiErrorResponse.class)
         ))
     })
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductImageResponse> uploadProductImage(
         @PathVariable Long productId,
