@@ -93,6 +93,10 @@ public class ProductController {
         return productService.getResponseById(id);
     }
     
+    @Operation(
+        summary = "Create product",
+        description = "Creates a new product. Requires authentication for now; later this will become admin-only."
+    )
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(
         @Valid @RequestBody CreateProductRequest request
@@ -104,6 +108,10 @@ public class ProductController {
             .body(response);
     }
 
+    @Operation(
+        summary = "Update product",
+        description = "Fully updates an existing product. Requires authentication for now; later this will become admin-only."
+    )
     @PutMapping("/{id}")
     public ProductResponse updateProduct(
         @PathVariable Long id,
@@ -112,6 +120,10 @@ public class ProductController {
         return productService.update(id, request);
     }
 
+    @Operation(
+        summary = "Partially update product",
+        description = "Partially updates an existing product. Requires authentication for now; later this will become admin-only."
+    )
     @PatchMapping("/{id}")
     public ProductResponse patchProduct(
         @PathVariable Long id,
@@ -120,6 +132,10 @@ public class ProductController {
         return productService.patch(id, request);
     }
 
+    @Operation(
+        summary = "Delete product",
+        description = "Deletes an existing product. Requires authentication for now; later this will become admin-only."
+    )
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
         productService.deleteById(id);
