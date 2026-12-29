@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gio.secureops.config.OpenApiConfig;
 import com.gio.secureops.error.ApiErrorResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,6 +15,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
@@ -21,6 +23,7 @@ import jakarta.validation.Valid;
     name = "Orders",
     description = "Order placement and order lookup endpoints."
 )
+@SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
