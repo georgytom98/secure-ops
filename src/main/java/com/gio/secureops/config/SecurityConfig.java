@@ -11,17 +11,18 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/swagger-ui/**",
                     "/swagger-ui.html",
-                    "/v3/open-api/**"
+                    "/v3/api-docs/**"
                 ).permitAll()
 
                 .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+
                 .anyRequest().authenticated()
             )
             .httpBasic(Customizer.withDefaults())
