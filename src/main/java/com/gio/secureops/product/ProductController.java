@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.gio.secureops.config.OpenApiConfig;
 import com.gio.secureops.error.ApiErrorResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -23,6 +24,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import jakarta.validation.Valid;
@@ -97,6 +99,7 @@ public class ProductController {
         summary = "Create product",
         description = "Creates a new product. Requires authentication for now; later this will become admin-only."
     )
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(
         @Valid @RequestBody CreateProductRequest request
@@ -112,6 +115,7 @@ public class ProductController {
         summary = "Update product",
         description = "Fully updates an existing product. Requires authentication for now; later this will become admin-only."
     )
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @PutMapping("/{id}")
     public ProductResponse updateProduct(
         @PathVariable Long id,
@@ -124,6 +128,7 @@ public class ProductController {
         summary = "Partially update product",
         description = "Partially updates an existing product. Requires authentication for now; later this will become admin-only."
     )
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @PatchMapping("/{id}")
     public ProductResponse patchProduct(
         @PathVariable Long id,
@@ -136,6 +141,7 @@ public class ProductController {
         summary = "Delete product",
         description = "Deletes an existing product. Requires authentication for now; later this will become admin-only."
     )
+    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
         productService.deleteById(id);
