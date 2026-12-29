@@ -11,7 +11,7 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 @Configuration
 public class OpenApiConfig {
     
-    private static final String BASIC_AUTH_SCHEME = "basicAuth";
+    public static final String BASIC_AUTH_SCHEME = "basicAuth";
 
     @Bean
     public OpenAPI openApi() {
