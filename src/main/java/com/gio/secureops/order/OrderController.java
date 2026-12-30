@@ -52,7 +52,8 @@ public class OrderController {
         summary = "Place a new order",
         description = """
             Create a new order, reduces product stock, publishes an order event after
-            commit, and triggers async fake email and WebSocket notification flows."""
+            commit, and triggers async fake email and WebSocket notification flows.
+            Requires USER or ADMIN role."""
     )
     @ApiResponses({
         @ApiResponse(

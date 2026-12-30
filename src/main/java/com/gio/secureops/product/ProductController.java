@@ -97,7 +97,7 @@ public class ProductController {
     
     @Operation(
         summary = "Create product",
-        description = "Creates a new product. Requires authentication for now; later this will become admin-only."
+        description = "Creates a new product. Requires ADMIN role"
     )
     @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @PostMapping
@@ -113,7 +113,7 @@ public class ProductController {
 
     @Operation(
         summary = "Update product",
-        description = "Fully updates an existing product. Requires authentication for now; later this will become admin-only."
+        description = "Fully updates an existing product. Requires ADMIN role."
     )
     @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @PutMapping("/{id}")
@@ -126,7 +126,7 @@ public class ProductController {
 
     @Operation(
         summary = "Partially update product",
-        description = "Partially updates an existing product. Requires authentication for now; later this will become admin-only."
+        description = "Partially updates an existing product. Requires ADMIN role."
     )
     @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @PatchMapping("/{id}")
@@ -139,7 +139,7 @@ public class ProductController {
 
     @Operation(
         summary = "Delete product",
-        description = "Deletes an existing product. Requires authentication for now; later this will become admin-only."
+        description = "Deletes an existing product. Requires ADMIN role."
     )
     @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
     @DeleteMapping("/{id}")
