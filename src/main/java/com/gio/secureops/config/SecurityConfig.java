@@ -25,6 +25,19 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
 
+                .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
+
+                .requestMatchers("/api/orders/**").hasAnyRole("USER", "ADMIN")
+
+                .requestMatchers("/api/me").hasAnyRole("USER", "ADMIN")
+
+                .requestMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
+                .requestMatchers("/api/organizations/**").hasAnyRole("USER", "ADMIN")
+                .requestMatchers("/api/memberships/**").hasAnyRole("USER", "ADMIN")
+
                 .anyRequest().authenticated()
             )
             .httpBasic(Customizer.withDefaults())
