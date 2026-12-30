@@ -1,0 +1,2 @@
+ALTER TABLE app_users
+ADD COLUMN security_role VARCHAR(30) NOT NULL DEFAULT 'USER';
