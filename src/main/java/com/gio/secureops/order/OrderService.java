@@ -1,5 +1,7 @@
 package com.gio.secureops.order;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -76,5 +78,20 @@ public class OrderService {
         ));
 
         return orderMapper.toResponse(savedOrder);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> findAllResponses() {
+        return orderRepository.findAll()
+            .stream()
+            .map(orderMapper::toResponse)
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getResponseById(Long id) {
+        Order order = orderRepository.findById(id)
+            .orElseThrow(() -> new OrderNotFoundException(id));
+        return orderMapper.toResponse(order);
     }
 }
