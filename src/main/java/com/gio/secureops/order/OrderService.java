@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +37,7 @@ public class OrderService {
         this.eventPublisher = eventPublisher;
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional
     public OrderResponse placeOrder(PlaceOrderRequest request) {
         Order order = Order.placeNew();
@@ -80,6 +82,7 @@ public class OrderService {
         return orderMapper.toResponse(savedOrder);
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional(readOnly = true)
     public List<OrderResponse> findAllResponses() {
         return orderRepository.findAll()
@@ -88,6 +91,7 @@ public class OrderService {
             .toList();
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @Transactional(readOnly = true)
     public OrderResponse getResponseById(Long id) {
         Order order = orderRepository.findById(id)
