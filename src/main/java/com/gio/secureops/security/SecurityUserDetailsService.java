@@ -32,7 +32,11 @@ public class SecurityUserDetailsService implements UserDetailsService {
         return new org.springframework.security.core.userdetails.User(
             user.getEmail(),
             user.getPasswordHash(),
-            List.of(new SimpleGrantedAuthority("ROLE_USER"))
+            List.of(new SimpleGrantedAuthority(toAuthority(user.getSecurityRole())))
         );
+    }
+
+    private String toAuthority(SecurityRole securityRole) {
+        return "ROLE_" + securityRole.name();
     }
 }
