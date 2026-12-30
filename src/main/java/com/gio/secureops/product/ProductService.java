@@ -8,6 +8,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -96,6 +97,7 @@ public class ProductService {
         return productRepository.findAll(spec);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public ProductResponse create(CreateProductRequest request) {
         Category category = categoryRepository.findById(request.categoryId())
@@ -113,6 +115,7 @@ public class ProductService {
         return productMapper.toResponse(savedProduct);
     }
     
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public ProductResponse update(Long id, UpdateProductRequest request) {
         Product product = productRepository.findById(id)
@@ -127,6 +130,7 @@ public class ProductService {
         return productMapper.toResponse(product);
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public ProductResponse patch(Long id, PatchProductRequest request) {
         Product product = productRepository.findById(id)
@@ -153,6 +157,7 @@ public class ProductService {
         return productMapper.toResponse(product);
     }
     
+    @PreAuthorize("hasRole('ADMIN')")
     @Transactional
     public void deleteById(Long id) {
         Product product = productRepository.findById(id)
