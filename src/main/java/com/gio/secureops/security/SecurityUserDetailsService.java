@@ -29,7 +29,8 @@ public class SecurityUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("User has no password configured");
         }
 
-        return new org.springframework.security.core.userdetails.User(
+        return new SecurityUserPrinciple(
+            user.getId(),
             user.getEmail(),
             user.getPasswordHash(),
             List.of(new SimpleGrantedAuthority(toAuthority(user.getSecurityRole())))
