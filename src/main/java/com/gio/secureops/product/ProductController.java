@@ -99,7 +99,7 @@ public class ProductController {
         summary = "Create product",
         description = "Creates a new product. Requires ADMIN role"
     )
-    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+    @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(
         @Valid @RequestBody CreateProductRequest request
@@ -115,7 +115,7 @@ public class ProductController {
         summary = "Update product",
         description = "Fully updates an existing product. Requires ADMIN role."
     )
-    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+    @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
     @PutMapping("/{id}")
     public ProductResponse updateProduct(
         @PathVariable Long id,
@@ -128,7 +128,7 @@ public class ProductController {
         summary = "Partially update product",
         description = "Partially updates an existing product. Requires ADMIN role."
     )
-    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+    @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
     @PatchMapping("/{id}")
     public ProductResponse patchProduct(
         @PathVariable Long id,
@@ -141,7 +141,7 @@ public class ProductController {
         summary = "Delete product",
         description = "Deletes an existing product. Requires ADMIN role."
     )
-    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+    @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
         productService.deleteById(id);

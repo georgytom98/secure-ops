@@ -18,7 +18,7 @@ import jakarta.validation.Valid;
     name = "Memberships",
     description = "User, organization, and membership management endpoints."
 )
-@SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
 @RestController
 @RequestMapping("/api/memberships")
 public class MembershipController {

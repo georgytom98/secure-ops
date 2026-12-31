@@ -27,7 +27,7 @@ import jakarta.validation.Valid;
     name = "Orders",
     description = "Order placement and order lookup endpoints."
 )
-@SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {

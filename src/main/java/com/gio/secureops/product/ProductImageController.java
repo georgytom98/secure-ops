@@ -55,7 +55,7 @@ public class ProductImageController {
                 schema = @Schema(implementation = ApiErrorResponse.class)
         ))
     })
-    @SecurityRequirement(name = OpenApiConfig.BASIC_AUTH_SCHEME)
+    @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ProductImageResponse> uploadProductImage(
         @PathVariable Long productId,
