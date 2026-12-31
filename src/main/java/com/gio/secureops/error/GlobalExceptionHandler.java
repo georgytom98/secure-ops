@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -238,6 +239,23 @@ public class GlobalExceptionHandler {
             ex.getMessage(),
             request
         );
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> handlAuthenticationException(
+        AuthenticationException ex,
+        HttpServletRequest request
+    ) {
+        log.warn("Authentication failed while handling request: method={}, path={}",
+            request.getMethod(),
+            request.getRequestURI());
+
+        return buildErrorResponse(
+            HttpStatus.UNAUTHORIZED,
+            "Invalid username or password",
+            request
+    );
+
     }
 
     @ExceptionHandler(Exception.class)
