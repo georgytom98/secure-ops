@@ -11,7 +11,7 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 @Configuration
 public class OpenApiConfig {
     
-    public static final String BASIC_AUTH_SCHEME = "basicAuth";
+    public static final String BEARER_AUTH_SCHEME = "bearerAuth";
 
     @Bean
     public OpenAPI openApi() {
@@ -23,10 +23,11 @@ public class OpenApiConfig {
         )
         .components(new Components()
             .addSecuritySchemes(
-                BASIC_AUTH_SCHEME,
+                BEARER_AUTH_SCHEME,
                 new SecurityScheme()
                     .type(SecurityScheme.Type.HTTP)
-                    .scheme("basic")
+                    .scheme("bearer")
+                    .bearerFormat("JWT")
             )
         );
     }
