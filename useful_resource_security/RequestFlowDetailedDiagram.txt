@@ -1,0 +1,106 @@
+       [ CLIENT REQUEST ]
+               │
+               ▼
+┌────────────────────────────────────────────────────────┐
+│               1. SERVLET CONTAINER LIFE CYCLE          │
+│  (Manages standard HttpServletRequest/Response objects)│
+│                                                        │
+│  [Standard Filter] ──► [Standard Filter]               │
+│                                                        │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │ DelegatingFilterProxy                             │  │
+│  │ - Registered in the Servlet Container context    │  │
+│  │ - Intercepts the low-level HTTP request traffic  │  │
+│  │ - Delegates execution seamlessly to Spring bean   │  │
+│  └────────────────────────┬─────────────────────────┘  │
+└───────────────────────────┼────────────────────────────┘
+                            │
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│               2. SPRING SECURITY CORE LAYER            │
+│                                                        │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │ FilterChainProxy (The Spring-managed bean)       │  │
+│  │ - Matches URL patterns against SecurityFilterChain  │  │
+│  │ - Initiates the internal Security Filter execution  │  │
+│  └────────────────────────┬─────────────────────────┘  │
+└───────────────────────────┼────────────────────────────┘
+                            │
+     _______________________▼_______________________
+    │                                               │
+    │        3. THE INTERNAL FILTER PIPELINE        │
+    │───────────────────────────────────────────────│
+    │                                               │
+    │  ┌─────────────────────────────────────────┐  │
+    │  │ SecurityContextHolderFilter             │  │
+    │  │ - Establishes a clean, empty context    │  │
+    │  └────────────────────┬────────────────────┘  │
+    │                       │                       │
+    │                       ▼                       │
+    │  ┌─────────────────────────────────────────┐  │
+    │  │ CorsFilter / CsrfFilter                 │  │
+    │  │ - Evaluates origin policies and tokens  │  │
+    │  └────────────────────┬────────────────────┘  │
+    │                       │                       │
+    │                       ▼                       │
+    │  ┌─────────────────────────────────────────┐  │
+    │  │ BearerTokenAuthenticationFilter         │  │
+    │  │ - Extracts "Authorization: Bearer <jwt>"│  │
+    │  └────────────────────┬────────────────────┘  │
+    │                       │                       
+    │                       ├─► [CASE A: No Token Present] ────────────────────┐
+    │                       │   - No context populated. Passes down as guest.  │
+    │                       │                                                  │
+    │                       ├─► [CASE B: Malformed/Expired Token] ─────────────┼──► [ 4. EXCEPTION TRANSLATION ]
+    │                       │   - AuthenticationManager throws Exception       │    - Catches AuthenticationException
+    │                       │   - Aborts chain immediately                    │    - Delegates to AuthenticationEntryPoint
+    │                       │                                                  │    - Returns HTTP 401 Unauthorized
+    │                       └─► [CASE C: Valid Token Present]                  │
+    │                           - AuthenticationManager validates signature   │
+    │                           - Populates SecurityContextHolder with user    │
+    │                             details & GrantedAuthority list              │
+    │                           - Passes down to next filter                   │
+    │                       │                                                  │
+    │                       ▼                                                  │
+    │  ┌─────────────────────────────────────────┐                             │
+    │  │ ExceptionTranslationFilter              │◄────────────────────────────┘
+    │  │ - Monitors the rest of the chain        │
+    │  └────────────────────┬────────────────────┘
+    │                       │
+    │                       ▼
+    │  ┌─────────────────────────────────────────┐
+    │  │ AuthorizationFilter                     │
+    │  │ - Evaluates security metadata matches   │
+    │  └────────────────────┬────────────────────┘
+    │                       │
+    │                       ├─► [CASE A Outcome] ──────────────────────────────┐
+    │                       │   - Lacks authorization context                 │
+    │                       │   - Throws AccessDeniedException                 │
+    │                       │                                                  │
+    │                       ├─► [CASE C (User Role) Failure] ──────────────────┼──► [ 5. ACCESS DENIED PROCESSING ]
+    │                       │   - User attempts an ADMIN route                 │    - ExceptionTranslationFilter catches it
+    │                       │   - Missing proper GrantedAuthority metadata    │    - Maps to AccessDeniedHandler
+    │                       │   - Throws AccessDeniedException                 │    - Returns HTTP 403 Forbidden
+    │                       │                                                  │
+    │                       └─► [CASE C (Admin Role) Success]                  │
+    │                           - GrantedAuthority matches endpoint rules      │
+    │                           - Clears filter chain boundaries               │
+    │                                                                          │
+    └───────────────────────┼──────────────────────────────────────────────────┘
+                            │ (Request clears all security checks)
+                            ▼
+┌────────────────────────────────────────────────────────┐
+│               6. SPRING WEB MVC DISPATCH LAYER        │
+│                                                        │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │ DispatcherServlet                                │  │
+│  │ - Maps HTTP verb + URI route matching strategies │  │
+│  │ - Invokes the application runtime execution path │  │
+│  └────────────────────────┬─────────────────────────┘  │
+│                           │                                                    │
+│                           ▼                                                    │
+│  ┌──────────────────────────────────────────────────┐  │
+│  │ RestController Endpoint (Your Logic)            │  │
+│  │ - Executes business constraints/DB updates       │  │
+│  └──────────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────────┘

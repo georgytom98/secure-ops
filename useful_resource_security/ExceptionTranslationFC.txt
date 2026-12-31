@@ -1,0 +1,37 @@
+INBOUND (Authentication & Interception Phase)
+────────────────────────────────────────────────────────────────────────
+[1. SecurityFilterChain Starts]
+      │
+      ▼
+[2. BearerTokenAuthenticationFilter]  ◄── INBOUND MODERATOR
+      │  • Extracts token from "Authorization: Bearer <token>"
+      │  • Delegates to AuthenticationManager to validate JWT
+      │  • Populates SecurityContextHolder if valid
+      ▼
+[3. ExceptionTranslationFilter]      ◄── TRY/CATCH WRAPPER
+      │  • Simply forwards the request down the chain
+      │  • Wraps subsequent filters in a try-catch block
+      ▼
+[4. AuthorizationFilter]             ◄── ACCESS GATEKEEPER
+         • Checks roles/scopes (e.g., hasRole('ADMIN'))
+         • Throws AccessDeniedException if authorization fails
+      │
+      ▼ (If successful, proceeds to RestController)
+
+────────────────────────────────────────────────────────────────────────
+OUTBOUND (Exception Translation Phase via Bubbling Up)
+────────────────────────────────────────────────────────────────────────
+      ▲
+      │ [Exception bubbles back UP the stack to step #3]
+      ▼
+[3. ExceptionTranslationFilter] catches the error and delegates to:
+      │
+      ├──► If Token was Missing/Expired (401 Unauthorized)
+      │     └──► BearerTokenAuthenticationEntryPoint   ◄── OUTBOUND HANDLER
+      │           • Writes 401 status code
+      │           • Adds "WWW-Authenticate: Bearer error="invalid_token""
+      │
+      └──► If Token was Valid but Insufficient Roles (403 Forbidden)
+            └──► BearerTokenAccessDeniedHandler        ◄── OUTBOUND HANDLER
+                  • Writes 403 status code
+                  • Adds "WWW-Authenticate: Bearer error="insufficient_scope""

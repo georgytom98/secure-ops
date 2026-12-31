@@ -1,0 +1,71 @@
+                  [ INBOUND REQUEST ]
+                           │
+                           ▼
+          [ 1. BearerTokenAuthenticationFilter ]
+                           │
+         Is there an "Authorization: Bearer <token>" header?
+                           ├──► NO ──────────────────────────┐
+                           │ (No JWT Case)                   │
+                           ▼ YES                             │
+                Is the token valid/signed?                   │
+         ┌─────────────────┴─────────────────┐               │
+         ▼ YES                               ▼ NO            │
+  (Valid JWT Case)                   (Invalid JWT Case)      │
+  • Decodes JWT & extracts claims    • Fails to authenticate │
+  • Creates JwtAuthenticationToken   • Throws                │
+  • Sets SecurityContextHolder         AuthenticationException│
+         │                                   │               │
+         ▼                                   ▼               │
+         │                         [ Exception bubbles UP ]  │
+         │                                   │               │
+         │                                   ▼               │
+         │                     [ 2. ExceptionTranslationFilter ]
+         │                                   │               │
+         │                        Catches AuthenticationException?
+         │                                   │               │
+         │                                   ▼ YES           │
+         │                     👉 BearerTokenAuthenticationEntryPoint
+         │                        • Returns 401 Unauthorized  │
+         │                        • Headers: WWW-Authenticate │
+         │                                                   │
+         └─────────────────────────┬─────────────────────────┘
+                                   │
+                                   ▼
+                    [ 2. ExceptionTranslationFilter ]
+                      • Wraps remaining filters in try/catch
+                      • Forwards request down the chain
+                                   │
+                                   ▼
+                        [ 3. AuthorizationFilter ]
+                      • Inspects SecurityContextHolder
+                                   │
+            Does the request meet endpoint matching requirements?
+         ┌─────────────────────────┴─────────────────────────┐
+         ▼ YES                                               ▼ NO
+  Endpoint is .permitAll()                          Endpoint is .hasRole('ADMIN')
+  (e.g., /api/auth/login)                           (Protected Endpoint)
+         │                                                   │
+         │                                      Is user authenticated & authorized?
+         │                                 ┌─────────────────┴─────────────────┐
+         │                                 ▼ YES                               ▼ NO
+         │                          User has Admin role                 User is Anonymous OR lacks role
+         │                                 │                                   │
+         ▼                                 ▼                                   ▼
+[ 4. RestController ]             [ 4. RestController ]            Throws AccessDeniedException
+ • Processes logic                 • Processes logic                           │
+ • Returns 2xx Success             • Returns 2xx Success                       │
+                                                                               ▼
+                                                                     [ Exception bubbles UP ]
+                                                                               │
+                                                                               ▼
+                                                                [ 2. ExceptionTranslationFilter ]
+                                                                   Catches AccessDeniedException.
+                                                                   Is user authenticated?
+                                                            ┌──────────────────┴──────────────────┐
+                                                            ▼ YES                                 ▼ NO (Anonymous)
+                                                     (Lacks Permission)                     (Never presented a token)
+                                                            │                                     │
+                                                            ▼                                     ▼
+                                              👉 BearerTokenAccessDeniedHandler     👉 BearerTokenAuthenticationEntryPoint
+                                                • Returns 403 Forbidden               • Returns 401 Unauthorized
+                                                • Headers: WWW-Authenticate          • Headers: WWW-Authenticate
