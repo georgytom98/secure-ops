@@ -36,6 +36,8 @@ public class SecurityConfig {
                     "/v3/api-docs/**"
                 ).permitAll()
 
+                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+
                 .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
 
                 .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
