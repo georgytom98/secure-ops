@@ -29,7 +29,7 @@ public class SecurityUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("User has no password configured");
         }
 
-        return new SecurityUserPrinciple(
+        return new SecurityUserPrincipal(
             user.getId(),
             user.getEmail(),
             user.getPasswordHash(),
