@@ -98,12 +98,14 @@ public class RefreshTokenService {
     @Transactional
     public Long logout(String rawToken) {
         String tokenHash = hashToken(rawToken);
+        Instant now = Instant.now();
 
         return refreshTokenRepository
             .findByTokenHashForUpdate(tokenHash)
             .map(token -> {
-                refreshTokenRevocationService
-                    .revokeFamily(token.getFamilyId());
+                refreshTokenRepository.
+                    findByFamilyIdAndRevokedAtIsNull(token.getFamilyId())
+                    .forEach(t -> t.revoke(now));
                 return token.getUser().getId();
             })
             .orElse(null);
