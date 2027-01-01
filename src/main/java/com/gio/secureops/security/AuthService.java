@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,6 +56,31 @@ public class AuthService {
             accessToken,
             refreshToken.tokenValue(),
             refreshToken.expiresInSeconds()
+        );
+    }
+
+    @Transactional
+    public LoginResponse refresh(RefreshTokenRequest request) {
+        RotatedRefreshToken rotated =
+            refreshTokenService.rotate(request.refreshToken());
+        
+        UserDetails userDetails = userDetailsService
+            .loadUserByUsername(rotated.userEmail());
+        
+        Authentication authentication =
+            UsernamePasswordAuthenticationToken
+            .authenticated(
+                userDetails,
+                null,
+                userDetails.getAuthorities()
+            );
+        
+        JwtToken jwtToken = jwtTokenService.generateToken(authentication);
+        
+        return buildResponse(
+            jwtToken,
+            rotated.tokenValue(),
+            rotated.expiresInSeconds()
         );
     }
 
