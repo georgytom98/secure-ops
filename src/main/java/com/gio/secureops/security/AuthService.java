@@ -84,6 +84,11 @@ public class AuthService {
         );
     }
 
+    @Transactional
+    public void logout(RefreshTokenRequest request) {
+        refreshTokenService.logout(request.refreshToken());
+    }
+
     private LoginResponse buildResponse(
         JwtToken accessToken,
         String refreshToken,
