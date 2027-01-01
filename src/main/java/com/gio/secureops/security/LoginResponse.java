@@ -8,6 +8,9 @@ public record LoginResponse(
     @Schema(description = "JWT access token")
     String accessToken,
 
+    @Schema(description = "Refresh token for renewing JWT access")
+    String refreshToken,
+
     @Schema(
         description = "Token type to use in the Authorization header",
         example = "Bearer"
@@ -18,6 +21,12 @@ public record LoginResponse(
         description = "Access token lifetime in seconds",
         example = "3600"
     )
-    long expiresInSeconds
+    long expiresInSeconds,
+
+    @Schema(
+        description = "Refresh token lifetime in seconds",
+        example = "640800"
+    )
+    long refreshExpiresInSeconds
 ) {
 }
