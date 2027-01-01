@@ -52,6 +52,11 @@ public class AuthService {
         IssuedRefreshToken refreshToken =
             refreshTokenService.issue(principal.getId());
 
+        log.info("Access tokens created: userId={}, email={}",
+            principal.getEmail(),
+            principal.getId()
+        );
+
         return buildResponse(
             accessToken,
             refreshToken.tokenValue(),
@@ -77,6 +82,14 @@ public class AuthService {
         
         JwtToken jwtToken = jwtTokenService.generateToken(authentication);
         
+        SecurityUserPrincipal principal =
+            (SecurityUserPrincipal) authentication.getPrincipal();
+
+        log.info("Token rotation completed: userId={}, email={}",
+            principal.getId(),
+            principal.getEmail()
+        );
+
         return buildResponse(
             jwtToken,
             rotated.tokenValue(),
@@ -86,7 +99,10 @@ public class AuthService {
 
     @Transactional
     public void logout(RefreshTokenRequest request) {
-        refreshTokenService.logout(request.refreshToken());
+        Long loggedOutUserId =
+            refreshTokenService.logout(request.refreshToken());
+        
+        log.info("User logged out: userId={}", loggedOutUserId);
     }
 
     private LoginResponse buildResponse(
