@@ -4,14 +4,21 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
+import com.gio.secureops.membership.User;
+import com.gio.secureops.membership.UserNotFoundException;
 import com.gio.secureops.membership.UserRepository;
 import com.nimbusds.jose.util.StandardCharset;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class RefreshTokenService {
@@ -30,6 +37,40 @@ public class RefreshTokenService {
         this.refreshTokenRepository = refreshTokenRepository;
         this.userRepository = userRepository;
         this.expiresInSeconds = expiresInSeconds;
+    }
+
+    @Transactional
+    public IssuedRefreshToken issue(Long userId) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new BadCredentialsException("Invalid user"));
+        
+        return createToken(
+            user,
+            UUID.randomUUID().toString()
+        );
+    }
+
+    private IssuedRefreshToken createToken(User user, String familyId) {
+        
+        String rawToken = generateRawToken();
+        String tokenHash = hashToken(rawToken);
+
+        Instant now = Instant.now();
+
+        RefreshToken refreshToken = new RefreshToken(
+            user,
+            tokenHash,
+            familyId,
+            now.plusSeconds(expiresInSeconds),
+            now
+        );
+
+        refreshTokenRepository.save(refreshToken);
+
+        return new IssuedRefreshToken(
+            user.getEmail(),
+            expiresInSeconds
+        );
     }
 
     private String generateRawToken() {
