@@ -12,18 +12,17 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.gio.secureops.membership.User;
-import com.gio.secureops.membership.UserNotFoundException;
 import com.gio.secureops.membership.UserRepository;
-import com.nimbusds.jose.util.StandardCharset;
 
-import jakarta.transaction.Transactional;
 
 @Service
 public class RefreshTokenService {
     
     private final RefreshTokenRepository refreshTokenRepository;
+    private final RefreshTokenRevocationService refreshTokenRevocationService;
     private final UserRepository userRepository;
     private final long expiresInSeconds;
 
@@ -31,10 +30,12 @@ public class RefreshTokenService {
 
     public RefreshTokenService(
         RefreshTokenRepository refreshTokenRepository,
+        RefreshTokenRevocationService refreshTokenRevocationService,
         UserRepository userRepository,
         @Value("${app.security.refresh-token.expires-in-seconds}") long expiresInSeconds
     ) {
         this.refreshTokenRepository = refreshTokenRepository;
+        this.refreshTokenRevocationService = refreshTokenRevocationService;
         this.userRepository = userRepository;
         this.expiresInSeconds = expiresInSeconds;
     }
@@ -47,6 +48,50 @@ public class RefreshTokenService {
         return createToken(
             user,
             UUID.randomUUID().toString()
+        );
+    }
+
+    @Transactional
+    public RotatedRefreshToken rotate(String rawToken) {
+        String tokenHash = hashToken(rawToken);
+
+        RefreshToken existing = refreshTokenRepository
+            .findByTokenHashForUpdate(tokenHash)
+            .orElseThrow(() -> new BadCredentialsException("invalid refresh token"));
+
+        Instant now = Instant.now();
+        
+        if (existing.isRevoked()) {
+            refreshTokenRevocationService.revokeFamily(existing.getFamilyId());
+
+            throw new BadCredentialsException("invalid refresh token");
+        }
+
+        if (existing.isExpired(now)) {
+            existing.revoke(now);
+            throw new BadCredentialsException("Refresh token is expired");
+        }
+
+        String newRawToken = generateRawToken();
+        String newTokenHash = hashToken(newRawToken);
+
+        existing.revoke(now);
+        existing.markReplacedBy(newTokenHash);
+
+        RefreshToken replacement = new RefreshToken(
+            existing.getUser(),
+            newTokenHash,
+            existing.getFamilyId(),
+            now.plusSeconds(expiresInSeconds),
+            now
+        );
+
+        refreshTokenRepository.save(replacement);
+
+        return new RotatedRefreshToken(
+            existing.getUser().getEmail(),
+            newRawToken,
+            expiresInSeconds
         );
     }
 
@@ -88,7 +133,7 @@ public class RefreshTokenService {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
 
             byte[] hash = digest.digest(
-                rawToken.getBytes(StandardCharset.UTF_8)
+                rawToken.getBytes(StandardCharsets.UTF_8)
             );
 
             return HexFormat.of().formatHex(hash);
