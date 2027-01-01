@@ -139,7 +139,7 @@ public class RefreshTokenService {
         refreshTokenRepository.save(refreshToken);
 
         return new IssuedRefreshToken(
-            user.getEmail(),
+            rawToken,
             expiresInSeconds
         );
     }

@@ -53,8 +53,8 @@ public class AuthService {
             refreshTokenService.issue(principal.getId());
 
         log.info("Access tokens created: userId={}, email={}",
-            principal.getEmail(),
-            principal.getId()
+            principal.getId(),
+            principal.getEmail()
         );
 
         return buildResponse(
