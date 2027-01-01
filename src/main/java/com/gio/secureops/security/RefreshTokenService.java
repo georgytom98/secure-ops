@@ -96,7 +96,7 @@ public class RefreshTokenService {
     }
 
     @Transactional
-    private void logout(String rawToken) {
+    public void logout(String rawToken) {
         String tokenHash = hashToken(rawToken);
 
         refreshTokenRepository
