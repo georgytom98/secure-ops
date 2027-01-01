@@ -96,7 +96,21 @@ public class RefreshTokenService {
     }
 
     @Transactional
-    public void logout(String rawToken) {
+    public Long logout(String rawToken) {
+        String tokenHash = hashToken(rawToken);
+
+        return refreshTokenRepository
+            .findByTokenHashForUpdate(tokenHash)
+            .map(token -> {
+                refreshTokenRevocationService
+                    .revokeFamily(token.getFamilyId());
+                return token.getUser().getId();
+            })
+            .orElse(null);
+    }
+
+    @Transactional
+    public void oldLogout(String rawToken) {
         String tokenHash = hashToken(rawToken);
 
         refreshTokenRepository
