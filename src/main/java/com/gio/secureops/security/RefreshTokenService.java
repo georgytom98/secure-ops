@@ -95,6 +95,18 @@ public class RefreshTokenService {
         );
     }
 
+    @Transactional
+    private void logout(String rawToken) {
+        String tokenHash = hashToken(rawToken);
+
+        refreshTokenRepository
+            .findByTokenHashForUpdate(tokenHash)
+            .ifPresent(token -> 
+                refreshTokenRevocationService
+                    .revokeFamily(token.getFamilyId())
+            );
+    }
+
     private IssuedRefreshToken createToken(User user, String familyId) {
         
         String rawToken = generateRawToken();
