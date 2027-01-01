@@ -1,9 +1,6 @@
 package com.gio.secureops.security;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,44 +12,53 @@ import jakarta.validation.Valid;
 
 @Tag(
     name = "Authentication",
-    description = "Login endpoint for receiving JWT accessToken"
+    description = "Endpoints for user authentication, token rotation, and session revocation."
 )
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
     
-    private final AuthenticationManager authenticationManager;
-    private final JwtTokenService jwtTokenService;
+    private final AuthService authService;
 
-    public AuthController(
-        AuthenticationManager authenticationManager,
-        JwtTokenService jwtTokenService
-    ) {
-        this.authenticationManager = authenticationManager;
-        this.jwtTokenService = jwtTokenService;
+    public AuthController(AuthService authService) {
+        this.authService = authService;
     }
 
     @Operation(
         summary = "Login",
-        description = "Authenticates a user with email and password and returns a JWT access token."
+        description = "Authenticates a user with email and password, and returns JWT access token and Refresh token."
     )
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
         @Valid @RequestBody LoginRequest request
     ) {
-        Authentication authenticationRequest =
-            UsernamePasswordAuthenticationToken.unauthenticated(
-                request.email(), request.password());
+        LoginResponse response = authService.login(request);
+        return ResponseEntity.ok(response);
+    }
+    
+    @Operation(
+        summary = "Refresh",
+        description = "Re-authenticate a user with valid refresh token and returns new JWT access token and refresh token."
+    )
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponse> refresh(
+        @Valid @RequestBody RefreshTokenRequest request
+    ) {
+        LoginResponse response = authService.refresh(request);
+        return ResponseEntity.ok(response);
+    }
 
-        Authentication authenticationResult =
-                authenticationManager.authenticate(authenticationRequest);
-
-        JwtToken jwtToken = jwtTokenService.generateToken(authenticationResult);
-
-        return ResponseEntity.ok(new LoginResponse(
-            jwtToken.tokenValue(),
-            "Bearer",
-            jwtToken.expiresInSeconds()
-        ));
-    }  
+    @Operation(
+        summary = "logout",
+        description = "logout with a valid refresh token."
+    )
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(
+        @Valid @RequestBody RefreshTokenRequest request
+    ) {
+        authService.logout(request);
+        return ResponseEntity.noContent().build();
+    }
 }
+
+
