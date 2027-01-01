@@ -23,7 +23,7 @@ public class JwtTokenService {
 
     public JwtTokenService(
         JwtEncoder jwtEncoder,
-        @Value("${app.security.jwt.expire-in-seconds}") long expiresInSeconds,
+        @Value("${app.security.jwt.expires-in-seconds}") long expiresInSeconds,
         @Value("${app.security.jwt.issuer}") String issuer
     ) {
         this.jwtEncoder = jwtEncoder;
