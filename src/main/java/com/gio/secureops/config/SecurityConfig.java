@@ -60,7 +60,7 @@ public class SecurityConfig {
 
                 .requestMatchers("/api/me").hasAnyRole("USER", "ADMIN")
 
-                .requestMatchers("/api/users/**").hasAnyRole("USER", "ADMIN")
+                .requestMatchers("/api/users/**").hasAnyRole ("ADMIN")
                 .requestMatchers("/api/organizations/**").hasAnyRole("USER", "ADMIN")
                 .requestMatchers("/api/memberships/**").hasAnyRole("USER", "ADMIN")
 
