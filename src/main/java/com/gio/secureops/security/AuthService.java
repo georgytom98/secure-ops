@@ -101,8 +101,8 @@ public class AuthService {
     public void logout(RefreshTokenRequest request) {
         Long loggedOutUserId =
             refreshTokenService.logout(request.refreshToken());
-        
-        log.info("User logged out: userId={}", loggedOutUserId);
+        if (loggedOutUserId != null)
+            log.info("User logged out: userId={}", loggedOutUserId);
     }
 
     private LoginResponse buildResponse(
