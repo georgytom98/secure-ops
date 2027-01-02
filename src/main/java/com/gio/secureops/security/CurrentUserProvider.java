@@ -31,6 +31,28 @@ public class CurrentUserProvider {
         }
     }
 
+    public String requireEmail() {
+        JwtAuthenticationToken authentication =
+            requiresJwtAuthentication();
+
+        String email = authentication
+            .getToken()
+            .getClaimAsString("email");
+
+        if (email == null || email.isBlank()) {
+            throw new AuthenticationCredentialsNotFoundException(
+                "Authentication token has no email"
+            );
+        }
+
+        if (!email.matches("^(?!\\.)[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}$")) {
+            throw new AuthenticationCredentialsNotFoundException(
+                "Authentication email is invalid");
+        }
+
+        return email;
+    }
+
     private JwtAuthenticationToken requiresJwtAuthentication() {
         Authentication authentication = SecurityContextHolder
             .getContext()
